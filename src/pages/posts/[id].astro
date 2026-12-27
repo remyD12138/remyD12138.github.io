@@ -1,14 +1,11 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CoverImage from '../../components/CoverImage.astro';
 import Arrow from '../../components/Arrow.astro';
-import ArrowUpRight from '../../components/ArrowUpRight.astro';
 import {
   type Post,
   getPublishedPosts,
   postUrl,
-  postEditUrl,
   tagUrl,
   formatDate,
   excerpt,
@@ -37,7 +34,6 @@ const newer = allPosts[currentIndex - 1] ?? null;
 const { Content, headings } = await render(post);
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 const isSinglePost = !older && !newer;
-const editUrl = postEditUrl(post);
 
 const { title, date, tags } = post.data;
 const description = post.data.description.trim() || excerpt(post, 140);
@@ -84,21 +80,6 @@ const jsonLd = {
             <span class="crumbs-sep" aria-hidden="true">/</span>
             <span>LOG N° {number}</span>
           </nav>
-          <a
-            class="article-edit-link"
-            href={editUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="在 Pages CMS 编辑这篇文章（需要 GitHub 登录）"
-            aria-label={`编辑本文：${title}（在新标签页打开 Pages CMS）`}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 20h9"></path>
-              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
-            </svg>
-            <span>编辑本文</span>
-            <ArrowUpRight size={12} />
-          </a>
         </div>
 
         <div class="article-topline">
@@ -135,18 +116,6 @@ const jsonLd = {
       </div>
     </header>
 
-    <div class="container">
-      <figure class="article-cover">
-        <div class="article-cover-frame">
-          <CoverImage post={post} eager />
-        </div>
-        <figcaption>
-          <span>FIG. {number} — SIGNAL COVER</span>
-          <span>{formatDate(date)} · REMY</span>
-        </figcaption>
-      </figure>
-    </div>
-
     <div class:list={['container', 'article-layout', { 'no-toc': toc.length < 2 }]}>
       <div class="article-body">
         <div class="prose" id="article-content">
@@ -182,6 +151,19 @@ const jsonLd = {
             <p>{authorBio}</p>
             <a class="text-link" href="/about/">更多关于我 <Arrow size={16} /></a>
           </div>
+          <a class="author-rss" href="/rss.xml">
+            <span class="author-rss-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false">
+                <path d="M4 11a9 9 0 0 1 9 9"></path>
+                <path d="M4 4a16 16 0 0 1 16 16"></path>
+                <circle cx="5" cy="19" r="1.4" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </span>
+            <span class="author-rss-copy">
+              <span class="author-rss-title"><strong>RSS 订阅</strong><span class="author-rss-meta">/rss.xml</span></span>
+              <small>新文章发布时，在阅读器里收到<span class="sr-only">：订阅 Remy 的文章《{title}》</span></small>
+            </span>
+          </a>
         </div>
       </div>
 

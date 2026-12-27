@@ -1,7 +1,12 @@
 ---
 title: "凌晨一点的 bug，和第二天的我"
 description: "一个关于调试的故事，也是一份提醒：解决问题需要耐心，但不需要用自我消耗来证明努力。"
-date: 2026-12-06T23:40:00+08:00
+kind: layout-demo
+order: 4
+navLabel: "凌晨一点的 bug"
+format: "代码 · 高亮"
+summary: "一段带语法高亮的 JavaScript 代码块，搭配有序步骤与加粗要点，演示技术文章的节奏。"
+tone: orange
 cover: /uploads/cover-debug.png
 tags: [tech, notes]
 ---

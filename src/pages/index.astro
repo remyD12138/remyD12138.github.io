@@ -50,30 +50,14 @@ const tickerItems = [
         <p class="hero-lead">{site.intro}</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href={latest ? postUrl(latest) : '/posts/'}>
-            <span>{latest ? '阅读最新信号' : '浏览全部文章'}</span>
+            <span>{latest ? '阅读最新文章' : '浏览全部文章'}</span>
             <Arrow />
           </a>
           <a class="btn btn-ghost" href="/me/">个人主页</a>
         </div>
-        {
-          latest && (
-            <p class="hero-note">
-              <span class="signal-dot" aria-hidden="true"></span>
-              <span>最新信号已上线 · {formatDate(latest.data.date)}</span>
-              <span class="hero-note-sep" aria-hidden="true">/</span>
-              <span>持续更新中</span>
-            </p>
-          )
-        }
       </div>
 
-      <SignalConsole
-        postCount={posts.length}
-        tagCount={tags.length}
-        latestTitle={latest ? latest.data.title : '等待第一束信号'}
-        latestDate={latest ? formatDate(latest.data.date) : '—'}
-        latestUrl={latest ? postUrl(latest) : undefined}
-      />
+      <SignalConsole postCount={posts.length} tagCount={tags.length} latestDate={latest ? formatDate(latest.data.date) : '—'} />
     </div>
   </section>
 
@@ -96,16 +80,26 @@ const tickerItems = [
 
   <section class="section home-featured" id="latest" aria-labelledby="latest-heading">
     <div class="container">
-      <SectionHeader index="01" eyebrow="LATEST TRANSMISSION" title="最新信号" href="/posts/" linkLabel="全部文章" id="latest-heading" />
+      <SectionHeader
+        index="01"
+        eyebrow={latest ? 'LATEST TRANSMISSION' : 'START HERE'}
+        title={latest ? '最新信号' : '文章归档'}
+        href="/posts/"
+        linkLabel="全部文章"
+        id="latest-heading"
+      />
       {
         latest ? (
           <FeaturedCard post={latest} />
         ) : (
           <div class="empty-state">
             <span class="empty-code">NO SIGNAL YET</span>
-            <h3>信号站刚刚启动，第一篇文章还在路上。</h3>
-            <p>打开写作台，写下最近的一个想法，它就会出现在这里。</p>
-            <a class="btn btn-primary" href="/studio/">打开写作台 <Arrow /></a>
+            <h3>第一束信号，正在路上。</h3>
+            <p>这里还没有公开的文章。不妨先认识一下 Remy，或者在版式实验室翻翻早期的版式示例。</p>
+            <div class="empty-actions">
+              <a class="btn btn-primary" href="/about/">关于 Remy <Arrow /></a>
+              <a class="btn btn-ghost" href="/lab/">版式实验室</a>
+            </div>
           </div>
         )
       }
@@ -129,7 +123,14 @@ const tickerItems = [
     tags.length > 0 && (
       <section class="section home-channels" aria-labelledby="channels-heading">
         <div class="container">
-          <SectionHeader index="03" eyebrow="TUNE IN" title="按频道收听" href="/tags/" linkLabel="全部主题" id="channels-heading" />
+          <SectionHeader
+            index={recent.length > 0 ? '03' : '02'}
+            eyebrow="TUNE IN"
+            title="按频道收听"
+            href="/tags/"
+            linkLabel="全部主题"
+            id="channels-heading"
+          />
           <div class="channel-grid">
             {tags.map((tag) => (
               <a class="channel" href={`/tags/${tag.slug}/`}>
@@ -162,7 +163,7 @@ const tickerItems = [
           <div class="about-now-head">
             <span class="about-now-label">NOW / 现在</span>
             <span class="signal-dot" aria-hidden="true"></span>
-            <span class="about-now-status">连续更新中</span>
+            <span class="about-now-status">最近在做的事</span>
           </div>
           <ul>
             {

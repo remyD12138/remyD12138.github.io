@@ -146,7 +146,7 @@ const jsonLd = {
           <aside class="me-now-card" aria-labelledby="me-now-title">
             <div class="me-panel-head">
               <h2 class="me-panel-kicker" id="me-now-title">NOW / 现在</h2>
-              <span class="me-panel-status"><span class="signal-dot" aria-hidden="true"></span> 持续更新中</span>
+              <span class="me-panel-status"><span class="signal-dot" aria-hidden="true"></span> 最近在做的事</span>
             </div>
             {
               site.now.length > 0 ? (
@@ -232,9 +232,12 @@ const jsonLd = {
           ) : (
             <div class="empty-state">
               <span class="empty-code">NO SIGNAL YET</span>
-              <h3>第一束信号还在路上。</h3>
-              <p>去文章归档看看，或者打开写作台，写下此刻的一个想法。</p>
-              <a class="btn btn-primary" href="/studio/">打开写作台 <Arrow /></a>
+              <h3>第一篇文章，还在路上。</h3>
+              <p>这里还没有公开的文章。不妨先认识一下 Remy，或者去版式实验室看看早期的版式示例。</p>
+              <div class="empty-actions">
+                <a class="btn btn-primary" href="/about/">关于 Remy <Arrow /></a>
+                <a class="btn btn-ghost" href="/lab/">版式实验室</a>
+              </div>
             </div>
           )
         }

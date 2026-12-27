@@ -1,7 +1,12 @@
 ---
 title: "给所有尚未成形的想法，建一座信号站"
 description: "为什么要把脑子里那些模糊、零碎、还没想清楚的念头写下来，并且允许它们被看见。"
-date: 2026-12-27T10:30:00+08:00
+kind: layout-demo
+order: 1
+navLabel: "想法信号站"
+format: "图文 · 引用"
+summary: "在正文里嵌入插图、引用块与小节标题，演示图文混排时的呼吸感。"
+tone: cyan
 cover: /uploads/cover-echoes.png
 tags: [notes, ideas]
 ---

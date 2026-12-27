@@ -1,7 +1,12 @@
 ---
 title: "当工具越来越聪明，我们该把注意力放在哪里"
 description: "把重复劳动交给工具之后，真正稀缺的不再是答案，而是提出好问题、做判断和承担责任的能力。"
-date: 2026-12-14T19:00:00+08:00
+kind: layout-demo
+order: 3
+navLabel: "工具与注意力"
+format: "表格 · 对照"
+summary: "用一张 GFM 表格做两栏对照，窄屏下表格在自身容器内横向滚动，不撑破版面。"
+tone: lime
 cover: /uploads/cover-ai.png
 tags: [ai, tech, ideas]
 ---

@@ -1,7 +1,12 @@
 ---
 title: "为什么在 2026 年，我还想重新写一个博客"
 description: "在一切都追求即时反馈的时代，一个慢一点、旧一点、完全属于自己的角落，反而变得奢侈。"
-date: 2026-12-21T21:15:00+08:00
+kind: layout-demo
+order: 2
+navLabel: "重写博客"
+format: "长文 · 小节"
+summary: "没有图片和代码的纯文字长文，只靠小节标题、短段落与留白撑起阅读节奏。"
+tone: amber
 cover: /uploads/cover-journal.png
 tags: [notes, writing]
 ---

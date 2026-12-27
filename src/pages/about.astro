@@ -8,7 +8,7 @@ import { getPublishedPosts } from '../lib/posts';
 const posts = await getPublishedPosts();
 const facts = [
   { label: '构建框架', value: 'Astro' },
-  { label: '写作方式', value: 'Pages CMS · 可视化' },
+  { label: '阅读方式', value: '浏览器 · RSS' },
   { label: '托管服务', value: 'GitHub Pages' },
   { label: '视觉主题', value: 'Signal Log · 手写' },
 ];
@@ -110,7 +110,6 @@ const facts = [
             <a href="/me/">个人主页</a>
             <a href="/experience/">职业经历</a>
             <a href="/rss.xml">RSS 订阅</a>
-            <a href="/studio/">写作台 <ArrowUpRight size={14} /></a>
           </div>
           <div class="profile-status">
             <span class="signal-dot" aria-hidden="true"></span>

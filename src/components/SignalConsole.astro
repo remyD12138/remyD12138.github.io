@@ -2,11 +2,9 @@
 interface Props {
   postCount: number;
   tagCount: number;
-  latestTitle: string;
   latestDate: string;
-  latestUrl?: string;
 }
-const { postCount, tagCount, latestTitle, latestDate, latestUrl } = Astro.props;
+const { postCount, tagCount, latestDate } = Astro.props;
 const pad = (value: number) => String(value).padStart(2, '0');
 ---
 <aside class="console-wrap" aria-label="站点信号概览">
@@ -50,44 +48,34 @@ const pad = (value: number) => String(value).padStart(2, '0');
       </div>
     </div>
 
-    <div class="console-stats">
+    <dl class="console-stats">
       <div class="console-stat">
-        <span class="console-stat-label">TRANSMISSIONS</span>
-        <span class="console-stat-value">{pad(postCount)}<small>篇</small></span>
+        <dt class="console-stat-label">
+          <span class="console-label-long">TRANSMISSIONS</span>
+          <span class="console-label-short" aria-hidden="true">文章</span>
+        </dt>
+        <dd class="console-stat-value">{pad(postCount)}<small>篇</small></dd>
       </div>
       <div class="console-stat">
-        <span class="console-stat-label">CHANNELS</span>
-        <span class="console-stat-value">{pad(tagCount)}<small>个</small></span>
+        <dt class="console-stat-label">
+          <span class="console-label-long">CHANNELS</span>
+          <span class="console-label-short" aria-hidden="true">主题</span>
+        </dt>
+        <dd class="console-stat-value">{pad(tagCount)}<small>个</small></dd>
       </div>
       <div class="console-stat console-stat-wide">
-        <span class="console-stat-label">LAST PING</span>
-        <span class="console-stat-value console-stat-date">{latestDate}</span>
+        <dt class="console-stat-label">
+          <span class="console-label-long">LAST PING</span>
+          <span class="console-label-short" aria-hidden="true">最近更新</span>
+        </dt>
+        <dd class="console-stat-value console-stat-date">{latestDate}</dd>
       </div>
-    </div>
-
-    <div class="console-feed">
-      <span class="console-feed-label">LATEST</span>
-      <p class="console-feed-title">{latestTitle}</p>
-      {
-        latestUrl && (
-          <a class="console-feed-link" href={latestUrl} aria-label={`阅读最新文章：${latestTitle}`}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 12h15"></path><path d="M13 6l6 6-6 6"></path>
-            </svg>
-          </a>
-        )
-      }
-    </div>
+    </dl>
 
     <span class="console-corner console-corner-tl" aria-hidden="true"></span>
     <span class="console-corner console-corner-tr" aria-hidden="true"></span>
     <span class="console-corner console-corner-bl" aria-hidden="true"></span>
     <span class="console-corner console-corner-br" aria-hidden="true"></span>
-  </div>
-
-  <div class="console-badge" aria-hidden="true">
-    <span class="console-badge-bars"><i></i><i></i><i></i><i></i></span>
-    <span>EST. 2026</span>
   </div>
 </aside>
 
@@ -118,13 +106,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const traceWave = (
-      centerY: number,
-      amplitude: number,
-      time: number,
-      phase: number,
-      speed: number,
-    ) => {
+    const traceWave = (centerY: number, amplitude: number, time: number, phase: number, speed: number) => {
       ctx.beginPath();
       const step = Math.max(2, width / 260);
       for (let x = -step; x <= width + step; x += step) {

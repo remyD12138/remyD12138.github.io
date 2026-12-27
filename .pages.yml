@@ -37,9 +37,9 @@ content:
           time: true
           timezone: Asia/Shanghai
       - name: cover
-        label: 封面图
+        label: 分享封面
         type: image
-        description: 建议 1200 × 630 的横图；不选时会自动使用抽象渐变封面。
+        description: 可选，建议 1200 × 630 的横图，用于社交分享预览和搜索元数据；不显示在首页卡片或正文前。不选时使用站点默认分享图。
       - name: tags
         label: 标签
         type: string

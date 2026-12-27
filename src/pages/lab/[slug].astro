@@ -1,0 +1,198 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Arrow from '../../components/Arrow.astro';
+import {
+  getLabExamples,
+  labExampleCode,
+  labExampleUrl,
+  type LabExample,
+  LAB_DISCLAIMER,
+  LAB_PATH,
+} from '../../lib/examples';
+import { readingTime, wordCount } from '../../lib/posts';
+import '../../styles/lab.css';
+
+export async function getStaticPaths() {
+  const examples = await getLabExamples();
+  return examples.map((example, index) => ({
+    params: { slug: example.id },
+    props: {
+      example,
+      index,
+      total: examples.length,
+      prev: examples[index - 1] ?? null,
+      next: examples[index + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  example: LabExample;
+  index: number;
+  total: number;
+  prev: LabExample | null;
+  next: LabExample | null;
+}
+
+const { example, index, total, prev, next } = Astro.props;
+const examples = await getLabExamples();
+const { Content } = await render(example);
+const { title, description, cover, format, summary, tone } = example.data;
+const code = labExampleCode(index);
+const totalCode = String(total).padStart(2, '0');
+const minutes = readingTime(example.body ?? '');
+const words = wordCount(example.body ?? '');
+const prevCode = prev ? labExampleCode(index - 1) : null;
+const nextCode = next ? labExampleCode(index + 1) : null;
+---
+
+<BaseLayout
+  title={`版式示例｜${title}`}
+  description={`${LAB_DISCLAIMER}。${format}：${summary}`}
+  noindex
+>
+  <article class="lab lab-detail" data-tone={tone}>
+    <header class="lab-article-head">
+      <div class="lab-measure">
+        <nav class="lab-crumbs" aria-label="面包屑导航">
+          <a href={LAB_PATH}><span aria-hidden="true">←</span> 版式实验室</a>
+          <span class="lab-crumbs__sep" aria-hidden="true">/</span>
+          <span>EXHIBIT {code} / {totalCode}</span>
+        </nav>
+
+        <div class="lab-notice" role="note" aria-labelledby="lab-notice-title">
+          <span class="lab-notice__mark" aria-hidden="true">!</span>
+          <div class="lab-notice__copy">
+            <p class="lab-notice__title" id="lab-notice-title">{LAB_DISCLAIMER}</p>
+            <p class="lab-notice__text">
+              本页的标题、正文、样张关键词与配图都属于这份排版样张，只用于展示版面，不代表 Remy 的观点、经历或已发布内容。
+            </p>
+          </div>
+        </div>
+
+        <div class="lab-article-topline">
+          <span class="lab-stamp">版式示例</span>
+          <span class="lab-pill">{format}</span>
+          <span class="lab-serial">EXHIBIT {code} / {totalCode}</span>
+        </div>
+
+        <h1 class="lab-title">{title}</h1>
+        <p class="lab-deck">{description}</p>
+
+        <dl class="lab-facts">
+          <div>
+            <dt>样张编号</dt>
+            <dd>EX–{code}</dd>
+          </div>
+          <div>
+            <dt>阅读时长</dt>
+            <dd>约 {minutes} 分钟</dd>
+          </div>
+          <div>
+            <dt>样张字数</dt>
+            <dd>全文约 {words} 字</dd>
+          </div>
+          <div class="lab-facts__wide">
+            <dt>演示重点</dt>
+            <dd>{summary}</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    {cover && (
+      <figure class="container lab-cover">
+        <div class="lab-cover__frame">
+          <img
+            src={cover}
+            alt={`《${title}》版式示例的示例封面，非真实文章配图`}
+            width="1200"
+            height="630"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="lab-cover__caption">
+          <span>FIG. EX–{code} — SAMPLE COVER</span>
+          <span>版式示例封面 · 非真实文章配图</span>
+        </figcaption>
+      </figure>
+    )}
+
+    <div class="container lab-article-layout">
+      <div class="lab-article-body">
+        <div class="prose" id="lab-content">
+          <Content />
+        </div>
+
+        <div class="lab-end" aria-hidden="true"><span></span><span></span><span></span></div>
+
+        <aside class="lab-afterword" aria-label="样张结束说明">
+          <p class="eyebrow">END OF SAMPLE / 样张结束</p>
+          <p class="lab-afterword__title">读完了，请记得：这只是版式示例。</p>
+          <p class="lab-afterword__text">
+            上面的一切都是为展示排版而准备的示例文案，<strong>{LAB_DISCLAIMER}</strong>。
+            它不计入文章数、主题频道、RSS 与 sitemap；想看真正的文章，请移步文章归档。
+          </p>
+          <div class="lab-afterword__links">
+            <a class="btn btn-primary btn-sm" href="/posts/">去读正式文章 <Arrow size={15} /></a>
+            <a class="btn btn-ghost btn-sm" href={LAB_PATH}>返回版式实验室</a>
+          </div>
+        </aside>
+      </div>
+
+      <aside class="lab-rail" aria-label="版式实验室样张目录">
+        <div class="lab-rail__inner">
+          <p class="lab-rail__label"><span>EXHIBITS</span><span>样张目录</span></p>
+          <ol class="lab-rail__list">
+            {examples.map((item, i) => {
+              const isCurrent = item.id === example.id;
+              return (
+                <li>
+                  <a
+                    class:list={['lab-rail__link', { 'is-active': isCurrent }]}
+                    href={labExampleUrl(item)}
+                    aria-current={isCurrent ? 'page' : undefined}
+                  >
+                    <span class="lab-rail__num">EX–{labExampleCode(i)}</span>
+                    <span class="lab-rail__copy">
+                      <strong>{item.data.navLabel}</strong>
+                      <small>{item.data.format}</small>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+          <p class="lab-rail__note"><span aria-hidden="true"></span>{examples.length} 份版式示例，非真实文章，不计入任何真实内容。</p>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="container lab-pager" aria-label="样张翻页">
+      {prev ? (
+        <a class="lab-pager__card" href={labExampleUrl(prev)} rel="prev">
+          <span class="lab-pager__label"><span aria-hidden="true">←</span> 上一份样张 · EX–{prevCode}</span>
+          <span class="lab-pager__title">{prev.data.title}</span>
+        </a>
+      ) : (
+        <a class="lab-pager__card" href={LAB_PATH}>
+          <span class="lab-pager__label"><span aria-hidden="true">←</span> 回到实验室</span>
+          <span class="lab-pager__title">查看全部版式示例</span>
+        </a>
+      )}
+      {next ? (
+        <a class="lab-pager__card lab-pager__card--next" href={labExampleUrl(next)} rel="next">
+          <span class="lab-pager__label">下一份样张 · EX–{nextCode} <span aria-hidden="true">→</span></span>
+          <span class="lab-pager__title">{next.data.title}</span>
+        </a>
+      ) : (
+        <a class="lab-pager__card lab-pager__card--next" href="/posts/">
+          <span class="lab-pager__label">走出实验室 <span aria-hidden="true">→</span></span>
+          <span class="lab-pager__title">去读正式文章</span>
+        </a>
+      )}
+    </nav>
+  </article>
+</BaseLayout>

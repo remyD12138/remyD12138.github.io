@@ -1,7 +1,12 @@
 ---
 title: "把周末调成慢速：一份反效率清单"
 description: "不赶行程，不填满时间表。试着过一个没有产出、却真正被自己感受到的周末。"
-date: 2026-11-28T09:20:00+08:00
+kind: layout-demo
+order: 5
+navLabel: "慢速周末"
+format: "清单 · 引用"
+summary: "用一组条目清单与一段独立引用做收束，演示轻量随笔的排版层次。"
+tone: teal
 cover: /uploads/cover-weekend.png
 tags: [life, notes]
 ---

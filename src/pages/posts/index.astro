@@ -62,8 +62,11 @@ const numberById = new Map(numbered.map(({ post, number }) => [post.id, number])
         <div class="empty-state">
           <span class="empty-code">NO TRANSMISSIONS</span>
           <h3>这里还没有文章。</h3>
-          <p>第一篇信号发布后，会自动按日期出现在这里。</p>
-          <a class="btn btn-primary" href="/studio/">去写作台写一篇 <Arrow /></a>
+          <p>第一篇信号发布后，会自动按日期出现在这里。想先看看版式示例，也可以去版式实验室。</p>
+          <div class="empty-actions">
+            <a class="btn btn-primary" href="/about/">关于 Remy <Arrow /></a>
+            <a class="btn btn-ghost" href="/lab/">版式实验室</a>
+          </div>
         </div>
       )
     }

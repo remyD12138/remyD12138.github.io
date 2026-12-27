@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Arrow from '../../components/Arrow.astro';
+import {
+  getLabExamples,
+  labExampleCode,
+  labExampleUrl,
+  LAB_DISCLAIMER,
+  LAB_PATH,
+} from '../../lib/examples';
+import { readingTime } from '../../lib/posts';
+import '../../styles/lab.css';
+
+const examples = await getLabExamples();
+const [feature, ...rest] = examples;
+const pad2 = (value: number) => String(value).padStart(2, '0');
+const countWords = ['零', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十'];
+const countLabel = countWords[examples.length] ?? String(examples.length);
+const totalLabel = pad2(examples.length);
+---
+
+<BaseLayout
+  title="版式实验室｜版式示例，非真实文章"
+  description={`Remy 博客的版式实验室：${examples.length} 份只用于展示排版的版式示例。${LAB_DISCLAIMER}，不计入文章归档、主题频道、RSS 与 sitemap。`}
+  noindex
+>
+  <div class="lab lab-index">
+    <header class="container lab-hero">
+      <div class="lab-hero__copy">
+        <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span>LAB / 版式实验室</p>
+        <h1 class="page-title lab-hero__title">把版式，<br /><span class="title-outline">单独陈列。</span></h1>
+        <p class="page-lead lab-hero__lead">
+          这里摆放着 {examples.length} 份用来测试排版的样张：图文、长文、表格、代码与清单。
+          它们和正式文章共用一套排版，却只供参观版面——<strong>{LAB_DISCLAIMER}</strong>。
+        </p>
+        <div class="lab-hero__actions">
+          <a class="btn btn-primary" href="#exhibits">浏览 {examples.length} 份样张 <Arrow /></a>
+          <a class="btn btn-ghost" href="/posts/">去读正式文章</a>
+        </div>
+      </div>
+
+      <aside class="lab-panel" aria-label="版式实验室说明">
+        <p class="lab-panel__kicker"><span>SAMPLE ROOM</span><span>NO. {totalLabel}</span></p>
+        <div class="lab-panel__readout">
+          <strong>{totalLabel}</strong>
+          <span>EXHIBITS<br />份版式样张</span>
+        </div>
+        <ul class="lab-panel__rules">
+          <li><span aria-hidden="true">∅</span><span>不计入文章数、主题频道与 RSS</span></li>
+          <li><span aria-hidden="true">∅</span><span>不进入 sitemap 与搜索引擎索引</span></li>
+          <li><span aria-hidden="true">∅</span><span>不代表 Remy 的观点、经历或已发布内容</span></li>
+        </ul>
+        <div class="lab-panel__swatches" aria-hidden="true">
+          {examples.map((example) => <span data-tone={example.data.tone}></span>)}
+        </div>
+        <p class="lab-panel__foot">{countLabel} formats / one reading room</p>
+      </aside>
+    </header>
+
+    <div class="container">
+      <section class="lab-notice" role="note" aria-labelledby="lab-notice-title">
+        <span class="lab-notice__mark" aria-hidden="true">!</span>
+        <div class="lab-notice__copy">
+          <p class="lab-notice__title" id="lab-notice-title">{LAB_DISCLAIMER}</p>
+          <p class="lab-notice__text">
+            下面每份样张的标题、正文、样张关键词与封面，都是为展示排版而准备的示例文案与原创占位图。
+            它们不是正式文章，不计入文章归档、主题频道、RSS 与 sitemap。
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <section class="container lab-exhibits" id="exhibits" aria-labelledby="exhibits-heading">
+      <div class="lab-section-head">
+        <div>
+          <p class="eyebrow">EXHIBITS / {totalLabel} 份馆藏</p>
+          <h2 id="exhibits-heading">{countLabel}份样张，<span class="title-outline">{countLabel}种版面。</span></h2>
+        </div>
+        <p class="lab-section-head__note">按推荐参观顺序排列 · 从 EX–01 开始</p>
+      </div>
+
+      {feature && (
+        <a class="lab-card lab-card--feature" href={labExampleUrl(feature)} data-tone={feature.data.tone}>
+          <div class="lab-card__plate">
+            <span class="lab-card__num">EX–{labExampleCode(0)} <span>/ EXHIBIT</span></span>
+            <span class="lab-card__badge">版式示例 · 非真实文章</span>
+          </div>
+          <div class="lab-card__cover">
+            {feature.data.cover && (
+              <img src={feature.data.cover} alt="" width="1200" height="630" loading="eager" decoding="async" />
+            )}
+          </div>
+          <div class="lab-card__body">
+            <div class="lab-card__meta">
+              <span class="lab-pill">{feature.data.format}</span>
+              <span class="lab-card__time">约 {readingTime(feature.body ?? '')} 分钟</span>
+            </div>
+            <h3 class="lab-card__title">{feature.data.title}</h3>
+            <p class="lab-card__summary">{feature.data.summary}</p>
+            <p class="lab-card__deck">
+              <span class="lab-card__deck-label">样张导语 · SAMPLE LEDE</span>
+              “{feature.data.description}”
+            </p>
+            <div class="lab-card__foot">
+              <span class="lab-card__cta">查看这份样张 <Arrow size={16} /></span>
+              <span class="lab-card__keywords"><span class="sr-only">样张关键词：</span>#{feature.data.tags.join(' #')}</span>
+            </div>
+          </div>
+        </a>
+      )}
+
+      <div class="lab-grid">
+        {rest.map((example, offset) => {
+          const index = offset + 1;
+          return (
+            <a class="lab-card" href={labExampleUrl(example)} data-tone={example.data.tone}>
+              <div class="lab-card__plate">
+                <span class="lab-card__num">EX–{labExampleCode(index)} <span>/ EXHIBIT</span></span>
+                <span class="lab-card__badge">版式示例 · 非真实文章</span>
+              </div>
+              <div class="lab-card__cover">
+                {example.data.cover && (
+                  <img src={example.data.cover} alt="" width="1200" height="630" loading="lazy" decoding="async" />
+                )}
+              </div>
+              <div class="lab-card__body">
+                <div class="lab-card__meta">
+                  <span class="lab-pill">{example.data.format}</span>
+                  <span class="lab-card__time">约 {readingTime(example.body ?? '')} 分钟</span>
+                </div>
+                <h3 class="lab-card__title">{example.data.title}</h3>
+                <p class="lab-card__summary">{example.data.summary}</p>
+                <div class="lab-card__foot">
+                  <span class="lab-card__cta">查看样张 <Arrow size={16} /></span>
+                  <span class="lab-card__keywords"><span class="sr-only">样张关键词：</span>#{example.data.tags.join(' #')}</span>
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="container lab-notes" aria-labelledby="lab-notes-heading">
+      <div class="lab-section-head">
+        <div>
+          <p class="eyebrow">VISITOR NOTES / 参观须知</p>
+          <h2 id="lab-notes-heading">进去之前，<span class="title-outline">知道这三件事。</span></h2>
+        </div>
+        <p class="lab-section-head__note">真实内容始终在正式文章里</p>
+      </div>
+
+      <div class="lab-notes__grid">
+        <article class="lab-note">
+          <span class="lab-note__num">01 / NOT ARCHIVE</span>
+          <h3>不是归档</h3>
+          <p>这 {examples.length} 份样张只住在 {LAB_PATH}。正式首页、文章归档、主题频道、RSS 与 sitemap 都不会收录它们，站内文章计数也不会为它们加一。</p>
+        </article>
+        <article class="lab-note">
+          <span class="lab-note__num">02 / SAME TYPOGRAPHY</span>
+          <h3>是同一套排版</h3>
+          <p>样张正文与正式文章共用同一套排版样式：小节标题、引用、表格与代码块都按正式文章的规格渲染——只有内容是示例。</p>
+        </article>
+        <article class="lab-note">
+          <span class="lab-note__num">03 / REAL STORIES</span>
+          <h3>真实内容在别处</h3>
+          <p>博客的正式文章都在文章归档里。那里的每一篇都属于 Remy 的真实内容，不掺一份样张。想看真正的更新，请往那边走。</p>
+        </article>
+      </div>
+
+      <div class="lab-cta">
+        <div>
+          <p class="eyebrow">READ THE REAL THING</p>
+          <p class="lab-cta__title">看完版式，去读点真实的。</p>
+        </div>
+        <div class="lab-cta__actions">
+          <a class="btn btn-primary" href="/posts/">阅读正式文章 <Arrow /></a>
+          <a class="btn btn-ghost" href="/tags/">浏览主题频道</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

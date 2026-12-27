@@ -8,15 +8,35 @@ const year = new Date().getFullYear();
   <div class="container">
     <div class="footer-cta">
       <div class="footer-cta-copy">
-        <p class="eyebrow">OPEN CHANNEL / 保持发射</p>
-        <h2 class="footer-title">有想说的话，<br /><span>现在就发射。</span></h2>
+        <p class="eyebrow"><span class="footer-rss-dot" aria-hidden="true"></span> KEEP READING / 继续阅读</p>
+        <h2 class="footer-title">把喜欢的信号，<br /><span>收进你的阅读器。</span></h2>
       </div>
       <div class="footer-cta-side">
-        <p>不用等写完一整本书。一段此刻的想法，就足够开始一次新的传输。</p>
-        <a class="btn btn-primary" href="/studio/">
-          打开写作台
-          <Arrow />
-        </a>
+        <p>用 RSS 订阅，新文章发布时会出现在你的阅读器里。也可以回到文章归档，挑一篇慢慢读。</p>
+        <div class="footer-reader-actions">
+          <a class="btn btn-primary footer-rss" href="/rss.xml">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 11a9 9 0 0 1 9 9"></path>
+              <path d="M4 4a16 16 0 0 1 16 16"></path>
+              <circle cx="5" cy="19" r="1.3" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <span>RSS 订阅</span>
+            <span class="footer-rss-meta" aria-hidden="true">/rss.xml</span>
+          </a>
+          <a class="btn btn-ghost" href="/posts/">
+            继续阅读
+            <Arrow />
+          </a>
+        </div>
       </div>
     </div>
 
@@ -38,6 +58,7 @@ const year = new Date().getFullYear();
           <li><a href="/experience/">职业经历</a></li>
           <li><a href="/posts/">全部文章</a></li>
           <li><a href="/tags/">主题频道</a></li>
+          <li><a class="footer-lab-link" href="/lab/">版式实验室 <span class="footer-lab-note">· 版式示例</span></a></li>
           <li><a href="/about/">关于 Remy</a></li>
         </ul>
       </nav>
@@ -50,7 +71,6 @@ const year = new Date().getFullYear();
           )}
           {hasEmail && <li><a href={`mailto:${site.email}`}>发邮件给我 <ArrowUpRight size={13} /></a></li>}
           <li><a href="/rss.xml">RSS 订阅</a></li>
-          <li><a href="/studio/">写作台 <ArrowUpRight size={13} /></a></li>
         </ul>
       </nav>
     </div>
