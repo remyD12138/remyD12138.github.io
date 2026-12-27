@@ -4,7 +4,7 @@
 
 Pages CMS 会把你在可视化编辑器里写的内容存成 Markdown 文件，这一步由系统完成，你不需要碰语法。下面是从「有个念头」到「它在网站上出现」的完整走法。文中配置都以仓库里的 [.pages.yml](../.pages.yml)、[src/content.config.ts](../src/content.config.ts) 和 [src/lib/posts.ts](../src/lib/posts.ts) 为准；如果以后这些文件改了，以文件为准。
 
-> 开始之前：写作面板需要仓库已经在 GitHub 上，并且完成了 [README 的部署章节](../README.md#部署到-github-pages) 里的 Pages 设置。仓库目前还没有远端、也还没有上线，所以下面的「保存 → 自动上线」要等仓库推送到 GitHub、Pages 设好之后才成立。
+> 开始之前：博客已上线 <https://remyd12138.github.io/>，仓库也在 GitHub 上。第一次打开写作面板时，需要博主本人用 GitHub 登录并授权 Pages CMS 的 GitHub App 访问这个仓库；完成这次授权后，下面的「保存 → 自动上线」就会生效。
 
 ## 1. 打开写作面板
 
@@ -72,7 +72,7 @@ Pages CMS 会把你在可视化编辑器里写的内容存成 Markdown 文件，
 ## 4. 保存之后会发生什么
 
 1. 点 **Save**，Pages CMS 直接向 GitHub 仓库提交一次 commit，提交信息大致是 `Create src/content/posts/2026-12-27103000.md (via Pages CMS)` 或 `Update ...`。你不需要开 PR，也不需要自己合并。
-2. 推送到 `main` 的提交触发 GitHub Actions（仓库里的 `.github/workflows/deploy.yml` 已经写好；前提是它已随仓库推到 GitHub，且 Pages 的 Source 选的是 GitHub Actions）：先构建，再部署到 GitHub Pages。
+2. 推送到 `main` 的提交触发 GitHub Actions（仓库里的 `.github/workflows/deploy.yml` 已就绪，Pages 的 Source 已设为 GitHub Actions）：先构建，再部署到 GitHub Pages。连续保存时，正在进行的部署会先完成，后续运行依次排队。
 3. 工作流跑完后（通常一两分钟），新文章出现在首页「最新信号」、归档、对应标签频道、RSS 和 sitemap 里。如果改的是旧文章，刷新线上页面即可看到。
 
 ### 草稿、保存与发布

@@ -6,7 +6,7 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 
 它不想做成档案馆或作品集。这里更在意的是一篇文章读起来有没有「人在说话」：手写的中文排版、像收音机刻度一样的日期与编号、一张会呼吸的信号控制台，以及一点点深夜电台的气质。
 
-> **当前状态**：项目在本地开发与验证，尚未创建 GitHub 远端仓库或配置 GitHub Pages，站点尚未上线。`https://remyd12138.github.io/` 是 [astro.config.mjs](astro.config.mjs) 中配置的**目标地址**；部署工作流 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) 已随仓库就绪，推送到 GitHub 并按[部署到 GitHub Pages](#部署到-github-pages)完成 Pages 设置后才会生效。Pages CMS 同样需要仓库推到 GitHub 后才能接入。
+> **当前状态**：站点已上线 **<https://remyd12138.github.io/>**，源码位于公开仓库 [`remyD12138/remyD12138.github.io`](https://github.com/remyD12138/remyD12138.github.io)，`main` 每次推送都会由 [deploy.yml](.github/workflows/deploy.yml) 自动构建并发布。**在线写作还差一次博主本人授权**：请打开 [Pages CMS 写作面板](https://app.pagescms.org/github/remyD12138/remyd12138.github.io)，用 GitHub 登录并让 Pages CMS 的 GitHub App 只访问这个仓库（见[写作入口](#写作入口)）。授权前线上博客正常可读，授权后即可可视化写作。
 
 ## 设计理念
 
@@ -41,7 +41,7 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 | 图形资源 | `sharp` + `scripts/generate-assets.mjs` 程序化生成 SVG 并渲染为 PNG |
 | 质量保障 | Playwright + axe-core（`scripts/qa.mjs`，桌面 / 移动 / 多宽度 / 无障碍 / 主题 / 交互） |
 | 包管理 | pnpm 11.28.5（`packageManager` 字段），Node.js `>=22.23.4` |
-| 写作与发布 | Pages CMS（GitHub App，可视化富文本）+ GitHub Actions + GitHub Pages（待配置） |
+| 写作与发布 | Pages CMS（GitHub App，可视化富文本，待博主授权）+ GitHub Actions + GitHub Pages（已上线） |
 
 ## 快速开始
 
@@ -76,7 +76,7 @@ remy_plog/
 ├── astro.config.mjs            # Astro 配置：site、trailingSlash、unified/rehype、Shiki
 ├── package.json / pnpm-lock.yaml
 ├── tsconfig.json
-├── public/                     # 原样发布的静态资源（含 .nojekyll）
+├── public/                     # 原样发布的静态资源
 │   ├── favicon.svg / apple-touch-icon.png / og-default.png
 │   └── uploads/                # Pages CMS 上传目录 + 示例封面与正文示意图
 ├── scripts/
@@ -137,13 +137,13 @@ tags: [life, notes]
 
 ## 写作入口
 
-1. **Pages CMS（推荐）**：打开 <https://app.pagescms.org/github/remyD12138/remyd12138.github.io>，用 GitHub 授权并让 Pages CMS GitHub App 访问该仓库，然后在左侧「文章」集合里新建或编辑条目。正文是 `rich-text` 可视化编辑器（`.pages.yml` 设置了 `switcher: false`，不显示源码切换），保存即 commit 到 GitHub；图片通过媒体库上传到 `public/uploads/` 并以 `/uploads/...` 引用。字段、排版、排查详见 [docs/WRITING.md](docs/WRITING.md)。*前提：仓库已推到 GitHub 并安装授权了 Pages CMS。*
+1. **Pages CMS（推荐）**：打开 <https://app.pagescms.org/github/remyD12138/remyd12138.github.io>，用 GitHub 登录并按提示授权 Pages CMS 的 GitHub App 访问这个仓库（只选这一个仓库即可，首次需要博主本人操作）。之后在左侧「文章」集合里新建或编辑条目：正文是 `rich-text` 可视化编辑器（`.pages.yml` 设置了 `switcher: false`，不显示源码切换），保存即 commit 到 GitHub；图片通过媒体库上传到 `public/uploads/` 并以 `/uploads/...` 引用。字段、排版、排查详见 [docs/WRITING.md](docs/WRITING.md)。
 2. **站内 `/studio/` 备忘台**：一页写作台，汇总入口链接、三步流程、写作前的三个提醒（保存即公开、图片自动进 `public/uploads/`、网址由创建时间生成）以及写作面板地址。它本身不保存内容，真正的编辑器在 Pages CMS。
 3. **本地 Markdown**：直接用任意编辑器改 `src/content/posts/*.md`，`pnpm dev` 预览。适合批量改动或想离开浏览器写作的时候。
 
 ## 部署到 GitHub Pages
 
-目标：把仓库推到 GitHub，由 GitHub Actions 构建并发布到 `https://remyd12138.github.io/`。**以下 GitHub 侧步骤尚未执行**（站点尚未上线）；构建与发布流程已经写在仓库的 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) 里，推送后即可使用。
+站点已由 GitHub Actions 构建并发布到 **<https://remyd12138.github.io/>**。工作流 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) 已随源码推送到公开仓库 `remyD12138/remyD12138.github.io` 的 `main` 分支，GitHub Pages 的 Source 已设为 **GitHub Actions**。2026-12-27 首次部署成功：首页、归档、标签、关于、写作台、5 篇文章、RSS 与 sitemap 均返回 200，不存在的地址返回真正的 404 页面。下面是这套流程的维护说明。
 
 ### 1. 创建仓库并推送
 
@@ -155,12 +155,12 @@ tags: [life, notes]
 
 工作流名为 `Deploy Remy to GitHub Pages`，没有使用 `withastro/action` 封装，而是直接组合 GitHub 官方的 Pages Action 与 pnpm/Node 环境，步骤全部在仓库的 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) 里：
 
-- **触发**：推送到 `main` 或手动 `workflow_dispatch`；`concurrency.group: pages` 且 `cancel-in-progress: true`，连续保存时以最新一次为准，旧部署不会覆盖新部署。
+- **触发**：推送到 `main` 或手动 `workflow_dispatch`；`concurrency.group: pages` 且 `cancel-in-progress: false`，连续保存时正在进行的部署会先完成，后续运行依次排队，不会中途取消正在发布的版本。
 - **权限**：`contents: read`、`pages: write`、`id-token: write`。
 - **build 任务**：`actions/checkout@v7` → `pnpm/action-setup@v6`（pnpm 11.28.5）→ `actions/setup-node@v7`（Node 24，启用 pnpm 缓存）→ `actions/configure-pages@v6` → `pnpm install --frozen-lockfile` → `pnpm build` → `actions/upload-pages-artifact@v5` 上传 `./dist`。
 - **deploy 任务**：依赖 build 成功，在 `github-pages` 环境中用 `actions/deploy-pages@v5` 发布，`page_url` 即部署地址。
 
-因此要让部署成功：推送时带上 `.github/workflows/deploy.yml`、`pnpm-lock.yaml` 与 `public/.nojekyll`；不要单独手改锁文件，否则 `--frozen-lockfile` 会失败。若以后升级 pnpm 或 Node，需要同步更新工作流与 `package.json` 的 `engines` / `packageManager`。
+因此要让部署成功：推送时带上 `.github/workflows/deploy.yml` 与 `pnpm-lock.yaml`；不要单独手改锁文件，否则 `--frozen-lockfile` 会失败。若以后升级 pnpm 或 Node，需要同步更新工作流与 `package.json` 的 `engines` / `packageManager`。Actions 产物不需要 `.nojekyll`（Pages 的 Actions 部署不经过 Jekyll）。
 
 ### 3. 在 GitHub 上开启 Pages
 
@@ -171,11 +171,11 @@ tags: [life, notes]
 
 ### 部署前检查清单
 
-- [ ] 本地 `pnpm check` 与 `pnpm build` 通过；需要回归时按上文启动 `pnpm preview` 后跑 `pnpm test:e2e`。
-- [ ] 推送内容包含 `.github/workflows/deploy.yml`、`pnpm-lock.yaml` 与 `public/.nojekyll`。
-- [ ] 仓库可见性、GitHub Pages 的 Source、以及工作流权限无误。
-- [ ] `src/data/site.json` 的 `siteNote` 等文案与实际状态一致（当前写着「托管于 GitHub Pages」，部署完成前只是站点自述）。
-- [ ] 公开仓库的历史里没有隐私信息或密钥（见下节）。
+- [x] 本地构建、类型检查与端到端 QA 通过（预览在本机 `127.0.0.1:4321` 运行，Playwright 全量检查无失败）。
+- [x] 推送内容包含 `.github/workflows/deploy.yml` 与 `pnpm-lock.yaml`；仓库为公开，Pages Source 为 GitHub Actions，工作流最小权限正确。
+- [x] 工作流 build 与 deploy 成功，线上页面、静态资源、RSS、sitemap 与 404 行为已验证。
+- [x] 公开历史中没有提交根目录的私人简历 PDF、密钥或 `.env`（见下节）。
+- [ ] 博主本人登录 Pages CMS 并授权 GitHub App 访问此仓库，然后用一篇真实或测试文章验证「保存 → Actions → 上线」。
 
 ## 配置要点
 
