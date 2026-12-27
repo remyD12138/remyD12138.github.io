@@ -18,7 +18,6 @@ export async function GET(context: APIContext) {
       pubDate: post.data.date,
       description: excerpt(post, 150),
       categories: post.data.tags,
-      author: 'Remy',
     })),
     customData: `<language>zh-CN</language><copyright>© ${year} Remy</copyright><generator>Astro</generator>`,
   });

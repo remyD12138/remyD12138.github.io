@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Arrow from '../components/Arrow.astro';
 ---
-<BaseLayout title="信号丢失 (404)" description="这个页面不存在，或者文章已经搬去了别处。">
+<BaseLayout title="信号丢失 (404)" description="这个页面不存在，或者文章已经搬去了别处。" noindex={true}>
   <section class="error-page" aria-labelledby="error-title">
     <div class="container">
       <div class="error-art" aria-hidden="true">
