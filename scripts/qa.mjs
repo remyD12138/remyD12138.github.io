@@ -105,6 +105,7 @@ async function layoutMetrics(page) {
 const routes = [
   { path: '/', status: 200, name: 'home' },
   { path: '/me/', status: 200, name: 'me' },
+  { path: '/experience/', status: 200, name: 'experience' },
   { path: '/posts/', status: 200, name: 'archive' },
   { path: '/tags/', status: 200, name: 'tags' },
   { path: '/tags/notes/', status: 200, name: 'tag-notes' },
@@ -133,12 +134,12 @@ try {
     if (bucket.length) fail(`${route.path}: ${bucket.join(' | ')}`);
     if (metrics.ok) pass(`${route.path} · ${metrics.title}`);
 
-    if (['home', 'me', 'archive', 'tags', 'tag-notes', 'about', 'studio', 'article-echoes', 'article-ai', 'article-debug', '404'].includes(route.name)) {
+    if (['home', 'me', 'experience', 'archive', 'tags', 'tag-notes', 'about', 'studio', 'article-echoes', 'article-ai', 'article-debug', '404'].includes(route.name)) {
       await shot(page, `desktop-${route.name}.png`);
     }
 
     // Accessibility audit on a representative set at desktop size.
-    if (['home', 'me', 'archive', 'tag-notes', 'about', 'article-echoes', 'article-ai', 'studio', '404'].includes(route.name)) {
+    if (['home', 'me', 'experience', 'archive', 'tag-notes', 'about', 'article-echoes', 'article-ai', 'studio', '404'].includes(route.name)) {
       const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
       const serious = audit.violations.filter((v) => ['serious', 'critical'].includes(v.impact || ''));
       result.axe.push({
@@ -171,21 +172,10 @@ try {
     if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== 'light') fail('light theme did not persist after reload');
     else pass('theme persists after reload');
     // Confirm text stays legible in light mode.
-    const contrast = await page.evaluate(() => {
-      const parse = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
-      const lum = (rgb) => rgb.map((v) => {
-        const c = v / 255;
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-      const ratio = (a, b) => {
-        const [hi, lo] = [lum(parse(a)), lum(parse(b))].sort((x, y) => y - x);
-        return (hi + 0.05) / (lo + 0.05);
-      };
-      return {
-        bg: getComputedStyle(document.body).backgroundColor,
-        text: getComputedStyle(document.body).color,
-      };
-    });
+    const contrast = await page.evaluate(() => ({
+      bg: getComputedStyle(document.body).backgroundColor,
+      text: getComputedStyle(document.body).color,
+    }));
     result.interactions.theme = { initial, light, contrast };
     const lightAudit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     result.axe.push({
@@ -316,7 +306,7 @@ try {
     const hrefs = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')))]);
     const broken = [];
     for (const href of hrefs) {
-      const res = await desktop.request.get(`${base}${href}`);
+      const res = await desktop.request.get(`${base}${href.split('#')[0]}`);
       if (!res.ok()) broken.push(`${href} (${res.status()})`);
     }
     if (broken.length) fail(`internal links: ${broken.join(', ')}`);
@@ -343,6 +333,11 @@ try {
         aboutHref: document.querySelector('.me-file .section-link')?.getAttribute('href'),
         allHref: document.querySelector('.me-writing .section-link')?.getAttribute('href'),
         icon: document.querySelector('link[rel="icon"][sizes="32x32"]')?.getAttribute('href'),
+        careerAll: document.querySelector('.me-career .section-link')?.getAttribute('href'),
+        careerCards: [...document.querySelectorAll('.me-career-card')].map((card) => ({
+          href: card.getAttribute('href'),
+          title: card.querySelector('.me-career-role')?.textContent.trim(),
+        })),
       };
     });
     result.interactions.me = profile;
@@ -352,6 +347,8 @@ try {
     else pass(`/me/: ${profile.cardCount} latest transmission(s) listed`);
     if (profile.aboutHref !== '/about/' || profile.allHref !== '/posts/') fail('/me/: section links do not point to /about/ and /posts/');
     else pass('/me/: section links point to about and archive');
+    if (profile.careerAll !== '/experience/' || profile.careerCards.length !== 3 || profile.careerCards.some((card) => !/^\/experience\/#role-[a-z-]+$/.test(card.href || ''))) fail(`/me/: career preview is incomplete (${JSON.stringify(profile.careerCards)})`);
+    else pass('/me/: 3 career cards link into the experience log');
     if (profile.icon !== '/avatar/remy-r-32.png') fail(`/me/: favicon is ${profile.icon}`);
     else pass('/me/: favicon uses the new R avatar');
     const hrefs = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')))]);
@@ -364,6 +361,82 @@ try {
     else pass(`/me/: ${hrefs.length} internal links resolve`);
     if (bucket.length) fail(`/me/: ${bucket.join(' | ')}`);
     else pass('/me/: no console or page errors');
+    await page.close();
+  }
+
+  // Experience log: public résumé edition, readouts, roles, education, structured data.
+  console.log('\nExperience');
+  {
+    const { page, bucket } = await open(desktop, '/experience/');
+    const experience = await page.evaluate(() => {
+      const avatar = document.querySelector('.xp-card-avatar');
+      const ld = [...document.querySelectorAll('script[type="application/ld+json"]')]
+        .map((script) => {
+          try {
+            return JSON.parse(script.textContent || '');
+          } catch {
+            return null;
+          }
+        })
+        .find((item) => item?.['@type'] === 'ProfilePage');
+      return {
+        avatar: { loaded: Boolean(avatar?.complete && avatar.naturalWidth > 0), src: avatar?.getAttribute('src') },
+        readouts: [...document.querySelectorAll('.xp-readout')].map((card) => ({
+          value: card.querySelector('.xp-readout-value')?.textContent.replace(/\s+/g, ' ').trim(),
+          label: card.querySelector('h3')?.textContent.trim(),
+        })),
+        roles: [...document.querySelectorAll('.xp-role')].map((role) => ({
+          id: role.id,
+          title: role.querySelector('.xp-role-head h3')?.textContent.trim(),
+          current: role.classList.contains('is-current'),
+          highlights: role.querySelectorAll('.xp-hits li').length,
+          strong: role.querySelectorAll('.xp-hits strong').length,
+        })),
+        timelineTarget: Boolean(document.querySelector('#xp-timeline .xp-roles')),
+        firstAction: document.querySelector('.xp-actions a')?.getAttribute('href'),
+        school: document.querySelector('#xp-edu-title')?.textContent.trim(),
+        gpa: document.querySelector('.xp-edu-gpa')?.textContent.replace(/\s+/g, ' ').trim(),
+        skillGroups: document.querySelectorAll('.xp-skill-group').length,
+        github: document.querySelector('.xp-contact-actions a[href^="https://github.com/"]')?.getAttribute('href'),
+        pdfLinks: document.querySelectorAll('a[href$=".pdf"]').length,
+        privateLinks: document.querySelectorAll('a[href^="mailto:"], a[href^="tel:"]').length,
+        profilePage: ld ? {
+          name: ld.name,
+          person: ld.mainEntity?.name,
+          jobTitle: ld.mainEntity?.jobTitle,
+          company: ld.mainEntity?.worksFor?.name,
+          email: ld.mainEntity?.email ?? ld.email ?? null,
+          telephone: ld.mainEntity?.telephone ?? ld.telephone ?? null,
+        } : null,
+      };
+    });
+    result.interactions.experience = experience;
+    if (!experience.avatar.loaded || experience.avatar.src !== '/avatar/remy-r-128.png') fail(`/experience/: R avatar missing (${JSON.stringify(experience.avatar)})`);
+    else pass('/experience/: R avatar loads in the career dossier');
+    if (experience.readouts.length !== 4 || experience.readouts.some((item) => !item.value || !item.label)) fail(`/experience/: expected 4 readouts, got ${JSON.stringify(experience.readouts)}`);
+    else pass(`/experience/: 4 impact readouts · ${experience.readouts.map((item) => `${item.value} ${item.label}`).join(' | ')}`);
+    if (experience.roles.length !== 3 || experience.roles.filter((role) => role.current).length !== 1 || experience.roles.some((role) => !role.id.startsWith('role-') || role.highlights < 2 || !role.strong)) fail(`/experience/: role timeline incomplete (${JSON.stringify(experience.roles)})`);
+    else pass(`/experience/: ${experience.roles.length} roles in reverse-chronological order, ${experience.roles.reduce((sum, role) => sum + role.highlights, 0)} highlights`);
+    if (!experience.timelineTarget || experience.firstAction !== '#xp-timeline') fail('/experience/: primary action does not target the timeline');
+    else pass('/experience/: hero action jumps to timeline');
+    if (!/广东工业大学/.test(experience.school || '') || experience.skillGroups !== 3) fail(`/experience/: education or capability stack incomplete (${experience.school} / ${experience.skillGroups})`);
+    else pass('/experience/: education card and 3 capability groups');
+    if (experience.pdfLinks || experience.privateLinks) fail(`/experience/: unexpected private/PDF links (pdf ${experience.pdfLinks}, private ${experience.privateLinks})`);
+    else pass('/experience/: safe public edition, no raw PDF or private contact links');
+    if (!experience.profilePage || experience.profilePage.person !== 'Remy' || experience.profilePage.email || experience.profilePage.telephone) fail(`/experience/: ProfilePage JSON-LD missing or contains private fields (${JSON.stringify(experience.profilePage)})`);
+    else pass('/experience/: ProfilePage structured data is valid and privacy-safe');
+    if (!experience.github) fail('/experience/: GitHub contact link missing');
+    const hrefs = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')))]);
+    const broken = [];
+    for (const href of hrefs) {
+      const res = await desktop.request.get(`${base}${href.split('#')[0]}`);
+      if (!res.ok()) broken.push(`${href} (${res.status()})`);
+    }
+    result.interactions.experienceLinksChecked = hrefs.length;
+    if (broken.length) fail(`/experience/ internal links: ${broken.join(', ')}`);
+    else pass(`/experience/: ${hrefs.length} internal links resolve`);
+    if (bucket.length) fail(`/experience/: ${bucket.join(' | ')}`);
+    else pass('/experience/: no console or page errors');
     await page.close();
   }
 
@@ -383,6 +456,7 @@ try {
   const mobileRoutes = [
     ['/', 'mobile-home.png'],
     ['/me/', 'mobile-me.png'],
+    ['/experience/', 'mobile-experience.png'],
     ['/posts/', 'mobile-archive.png'],
     ['/tags/', 'mobile-tags.png'],
     ['/tags/notes/', 'mobile-tag-notes.png'],
@@ -457,15 +531,18 @@ try {
   console.log('\nResponsive sweep');
   for (const width of [320, 360, 768, 1024]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, locale: 'zh-CN' });
-    for (const route of ['/', '/me/', '/posts/', '/tags/notes/', '/about/', '/studio/', '/posts/2026-12-27-echoes/', '/posts/2026-12-14-ai-tools/']) {
+    for (const route of ['/', '/me/', '/experience/', '/posts/', '/tags/notes/', '/about/', '/studio/', '/posts/2026-12-27-echoes/', '/posts/2026-12-14-ai-tools/']) {
       const { page, bucket } = await open(ctx, route);
       const metrics = await layoutMetrics(page);
       if (metrics.scrollWidth > metrics.viewport + 1) fail(`${width}px ${route}: overflow ${metrics.scrollWidth}`);
       if (bucket.length) fail(`${width}px ${route}: ${bucket.join(' | ')}`);
       if (width === 360 && route === '/') await shot(page, 'w360-home.png');
       if (width === 360 && route === '/me/') await shot(page, 'w360-me.png');
+      if (width === 360 && route === '/experience/') await shot(page, 'w360-experience.png');
       if (width === 768 && route === '/') await shot(page, 'w768-home.png');
       if (width === 768 && route === '/me/') await shot(page, 'w768-me.png');
+      if (width === 768 && route === '/experience/') await shot(page, 'w768-experience.png');
+      if (width === 1024 && route === '/experience/') await shot(page, 'w1024-experience.png');
       await page.close();
     }
     pass(`${width}px sweep complete`);

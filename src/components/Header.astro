@@ -3,6 +3,7 @@ const pathname = Astro.url.pathname;
 const links = [
   { href: '/', label: '首页', active: pathname === '/' },
   { href: '/me/', label: '个人主页', active: pathname.startsWith('/me/') },
+  { href: '/experience/', label: '经历', active: pathname.startsWith('/experience/') },
   { href: '/posts/', label: '文章', active: pathname.startsWith('/posts/') },
   { href: '/tags/', label: '主题', active: pathname.startsWith('/tags/') },
   { href: '/about/', label: '关于', active: pathname.startsWith('/about/') },

@@ -6,6 +6,7 @@ import Arrow from '../components/Arrow.astro';
 import ArrowUpRight from '../components/ArrowUpRight.astro';
 import { site, aboutParagraphs } from '../lib/site';
 import { getPublishedPosts, collectTags } from '../lib/posts';
+import { roles } from '../data/career';
 
 const posts = await getPublishedPosts();
 const tags = collectTags(posts);
@@ -169,10 +170,54 @@ const jsonLd = {
       </div>
     </section>
 
-    <section class="me-writing" aria-labelledby="me-writing-heading">
+    <section class="me-career" aria-labelledby="me-career-heading">
       <div class="container">
         <SectionHeader
           index="02"
+          eyebrow="CAREER TRANSMISSION"
+          title="把事推进到交付"
+          href="/experience/"
+          linkLabel="完整经历"
+          id="me-career-heading"
+        />
+
+        <ol class="me-career-grid">
+          {
+            roles.map((role) => (
+              <li>
+                <a class="me-career-card" href={`/experience/#role-${role.id}`}>
+                  <div class="me-career-top">
+                    <span class="me-career-log" aria-hidden="true">{role.log}</span>
+                    <span class="me-career-period">{role.period}</span>
+                  </div>
+                  <h3 class="me-career-role">{role.title}</h3>
+                  <p class="me-career-en">{role.titleEn}</p>
+                  <p class="me-career-glance">{role.glance}</p>
+                  <ul class="me-career-tags" aria-label={`${role.title}关键词`}>
+                    {role.glanceTags.map((tag) => (
+                      <li>{tag}</li>
+                    ))}
+                  </ul>
+                  <span class="me-career-arrow" aria-hidden="true">
+                    <Arrow size={16} />
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+
+        <p class="me-career-note">
+          <span aria-hidden="true">SAME THREAD /</span>
+          从数据分析、项目采购到量产计划，一条围绕「交付」的供应链主线。
+        </p>
+      </div>
+    </section>
+
+    <section class="me-writing" aria-labelledby="me-writing-heading">
+      <div class="container">
+        <SectionHeader
+          index="03"
           eyebrow="LATEST TRANSMISSIONS"
           title="最近发射的信号"
           href="/posts/"

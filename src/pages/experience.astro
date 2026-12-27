@@ -1,0 +1,340 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import Arrow from '../components/Arrow.astro';
+import ArrowUpRight from '../components/ArrowUpRight.astro';
+import { site } from '../lib/site';
+import { career, impactMetrics, roles, education, skillGroups } from '../data/career';
+
+const base = Astro.site ?? new URL('https://remyd12138.github.io');
+const pageUrl = new URL('/experience/', base).href;
+const profileUrl = new URL('/me/', base).href;
+
+// Data lives in a trusted, local TypeScript file. Escape first, then turn **key results** into <strong>.
+const rich = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+const description = `${career.name}（${career.chineseName}）的职业经历：从供应链分析培训生、项目采购专员到助理采购计划员，专注采购计划、供应商交付、流程改善与自动化。`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: `${career.name} · 经历`,
+  url: pageUrl,
+  description,
+  inLanguage: 'zh-CN',
+  mainEntity: {
+    '@type': 'Person',
+    name: career.name,
+    alternateName: career.chineseName,
+    url: profileUrl,
+    image: new URL('/avatar/remy-r-1024.png', base).href,
+    jobTitle: roles[0].title,
+    worksFor: {
+      '@type': 'Organization',
+      name: career.company,
+      alternateName: career.companyEn,
+    },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: '广州',
+      addressCountry: 'CN',
+    },
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: education.school,
+    },
+    knowsAbout: skillGroups.flatMap((group) => group.items),
+    ...(site.github ? { sameAs: [site.github] } : {}),
+  },
+};
+---
+
+<BaseLayout title="经历" description={description} jsonLd={jsonLd}>
+  <article class="xp-page">
+    <section class="xp-hero" aria-labelledby="xp-title">
+      <div class="container xp-hero-grid">
+        <div class="xp-hero-copy">
+          <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span> EXPERIENCE LOG · 经历图谱</p>
+          <h1 class="xp-title" id="xp-title">
+            让复杂的供应链，<br /><span>清晰地运转。</span>
+          </h1>
+          <p class="xp-hero-role">
+            <strong>{career.name} · {career.chineseName}</strong>
+            <span aria-hidden="true">/</span>
+            <span>{career.title}</span>
+          </p>
+          <p class="xp-hero-lead">
+            我在供应链现场做计划，也把重复的工作交给数据与自动化。从新品项目采购到量产采购计划，我关心的始终是三件事：<strong>让信息更准、让交付更稳、让流程更轻。</strong>
+          </p>
+          <div class="hero-actions xp-actions">
+            <a class="btn btn-primary" href="#xp-timeline">
+              <span>查看职业轨迹</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4v15"></path>
+                <path d="M6 13l6 6 6-6"></path>
+              </svg>
+            </a>
+            <a class="btn btn-ghost" href="/me/">回到个人主页</a>
+          </div>
+        </div>
+
+        <aside class="xp-dossier" aria-label="职业档案">
+          <div class="xp-card">
+            <span class="xp-card-ring" aria-hidden="true"></span>
+            <div class="xp-card-top">
+              <span class="xp-card-path"><span class="xp-card-prompt">R:</span> career / snapshot</span>
+              <span class="xp-card-status"><i aria-hidden="true"></i> OPEN CHANNEL</span>
+            </div>
+            <div class="xp-card-body">
+              <div class="xp-card-id">
+                <img
+                  class="xp-card-avatar"
+                  src="/avatar/remy-r-128.png"
+                  width="72"
+                  height="72"
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                />
+                <div>
+                  <p class="xp-card-name">{career.name}<span>{career.chineseName}</span></p>
+                  <p class="xp-card-role">SUPPLY CHAIN × AUTOMATION</p>
+                </div>
+              </div>
+              <dl class="xp-card-facts">
+                <div>
+                  <dt>CURRENT ROLE</dt>
+                  <dd>{roles[0].title}</dd>
+                </div>
+                <div>
+                  <dt>COMPANY</dt>
+                  <dd>Delta Faucet China</dd>
+                </div>
+                <div>
+                  <dt>BASE</dt>
+                  <dd>{career.location}</dd>
+                </div>
+                <div>
+                  <dt>SINCE</dt>
+                  <dd>2024.03</dd>
+                </div>
+              </dl>
+              <div class="xp-card-trace" aria-hidden="true">
+                <span>PLAN</span>
+                <svg viewBox="0 0 320 44" preserveAspectRatio="none" focusable="false">
+                  <path d="M0 27H58L72 27 84 9 98 37 112 21H164L178 21 190 6 203 39 216 23H252L264 15 276 29H320" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"></path>
+                  <circle cx="316" cy="29" r="3.5" fill="#5ce1e6"></circle>
+                </svg>
+                <span>DELIVER</span>
+              </div>
+            </div>
+          </div>
+          <span class="xp-card-badge" aria-hidden="true"><i></i> EXPERIENCE LOG · 2024—NOW</span>
+        </aside>
+      </div>
+    </section>
+
+    <section class="xp-readouts" aria-labelledby="xp-readouts-title">
+      <div class="container">
+        <div class="xp-readouts-head">
+          <div>
+            <p class="xp-kicker">SELECTED READOUTS / 结果读数</p>
+            <h2 class="xp-readouts-title" id="xp-readouts-title">改善，要看得见<span>。</span></h2>
+          </div>
+          <p class="xp-readouts-lead">从交期、库存到每年节省的工时，这些是我在不同角色中参与并推动的具体改善。</p>
+        </div>
+        <div class="xp-readout-grid">
+          {
+            impactMetrics.map((metric, index) => (
+              <article class:list={['xp-readout', `tone-${metric.tone}`]}>
+                <div class="xp-readout-top" aria-hidden="true">
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <i></i>
+                </div>
+                <p class="xp-readout-value">
+                  <span class="xp-readout-num">{metric.value}</span>
+                  {metric.suffix && <span class="xp-readout-suffix">{metric.suffix}</span>}
+                </p>
+                <h3>{metric.label}</h3>
+                <p class="xp-readout-note">{metric.note}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="xp-log" id="xp-timeline" aria-labelledby="xp-timeline-title">
+      <div class="container">
+        <SectionHeader
+          index="01"
+          eyebrow="CAREER TRANSMISSION"
+          title="职业轨迹"
+          id="xp-timeline-title"
+        />
+
+        <div class="xp-company">
+          <div>
+            <p class="xp-company-kicker">SAME ORBIT / 同一家公司 · 三个角色</p>
+            <h3 class="xp-company-name">{career.company}</h3>
+          </div>
+          <p class="xp-company-meta">
+            <span>{career.location}</span>
+            <span aria-hidden="true">·</span>
+            <span>{career.tenure}</span>
+          </p>
+        </div>
+
+        <ol class="xp-roles">
+          {
+            roles.map((role) => (
+              <li class:list={['xp-role', { 'is-current': role.current }]} id={`role-${role.id}`}>
+                <div class="xp-role-rail">
+                  <span class="xp-role-log" aria-hidden="true">{role.log}</span>
+                  <span class="xp-role-period">{role.period}</span>
+                  <span class="xp-role-period-en" aria-hidden="true">{role.periodEn}</span>
+                  {role.current && (
+                    <span class="xp-role-live">
+                      <i aria-hidden="true"></i> ACTIVE
+                    </span>
+                  )}
+                </div>
+
+                <article class="xp-role-card" aria-labelledby={`role-title-${role.id}`}>
+                  <header class="xp-role-head">
+                    <div>
+                      <h3 id={`role-title-${role.id}`}>{role.title}</h3>
+                      <p class="xp-role-en">{role.titleEn}</p>
+                    </div>
+                    {role.current && <span class="xp-role-now">当前角色</span>}
+                  </header>
+                  <p class="xp-role-summary">{role.summary}</p>
+
+                  <ul class="xp-hits">
+                    {role.highlights.map((hit) => (
+                      <li>
+                        <h4 class="xp-hit-lead">{hit.lead}</h4>
+                        <p set:html={rich(hit.text)} />
+                      </li>
+                    ))}
+                  </ul>
+
+                  <footer class="xp-role-foot">
+                    <div class="xp-toolrow">
+                      <span class="xp-toolrow-label">TOOLS</span>
+                      <ul aria-label={`${role.title}常用工具`}>
+                        {role.tools.map((tool) => (
+                          <li>{tool}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    {role.honor && (
+                      <p class="xp-honor">
+                        <span aria-hidden="true">✦</span> {role.honor}
+                      </p>
+                    )}
+                  </footer>
+                </article>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="xp-stack" aria-labelledby="xp-stack-title">
+      <div class="container">
+        <SectionHeader
+          index="02"
+          eyebrow="EDUCATION & CAPABILITY STACK"
+          title="底座与工具箱"
+          id="xp-stack-title"
+        />
+
+        <div class="xp-foundation-grid">
+          <article class="xp-edu-card" aria-labelledby="xp-edu-title">
+            <div class="xp-panel-head">
+              <span>EDUCATION / 教育背景</span>
+              <span>BASE_01</span>
+            </div>
+            <span class="xp-edu-orbit" aria-hidden="true"></span>
+            <h3 class="xp-edu-school" id="xp-edu-title">{education.school}</h3>
+            <p class="xp-edu-degree">{education.degree}</p>
+            <p class="xp-edu-period">{education.period}</p>
+            <div class="xp-edu-score">
+              <p class="xp-edu-gpa">
+                <span>{education.gpa}</span><small>{education.gpaScale}</small>
+              </p>
+              <p class="xp-edu-rank"><span>GPA</span> · {education.rank}</p>
+            </div>
+            <div class="xp-edu-honors">
+              <p class="xp-edu-label">HONORS / 荣誉</p>
+              <ul aria-label="荣誉与奖学金">
+                {education.honors.map((honor) => (
+                  <li>{honor}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+
+          <div class="xp-skill-panel">
+            <div class="xp-panel-head">
+              <span>CAPABILITY STACK / 能力栈</span>
+              <span>BASE_02</span>
+            </div>
+            <div class="xp-skill-groups">
+              {
+                skillGroups.map((group) => (
+                  <section class="xp-skill-group" aria-labelledby={`skill-title-${group.code}`}>
+                    <div class="xp-skill-head">
+                      <span class="xp-skill-code" aria-hidden="true">{group.code}</span>
+                      <div>
+                        <h3 id={`skill-title-${group.code}`}>{group.title}</h3>
+                        <p>{group.en}</p>
+                      </div>
+                    </div>
+                    <ul class="xp-skill-tags" aria-label={`${group.title}技能`}>
+                      {group.items.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="xp-contact" aria-labelledby="xp-contact-title">
+      <div class="container">
+        <div class="xp-contact-card">
+          <div>
+            <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span> OPEN CHANNEL / 保持联络</p>
+            <h2 class="xp-contact-title" id="xp-contact-title">想聊聊供应链、自动化，<br /><span>或者下一个可能？</span></h2>
+          </div>
+          <div class="xp-contact-side">
+            <p>这就是我在工作里的轨迹。工作之外，我在个人主页记录技术、创造与生活里的信号。</p>
+            <div class="xp-contact-actions">
+              {
+                site.github && (
+                  <a class="btn btn-primary" href={site.github} target="_blank" rel="noopener noreferrer">
+                    在 GitHub 找到我
+                    <ArrowUpRight size={18} />
+                  </a>
+                )
+              }
+              <a class="btn btn-ghost" href="/me/">回到个人主页 <Arrow /></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

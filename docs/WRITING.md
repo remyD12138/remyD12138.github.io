@@ -77,6 +77,8 @@ Pages CMS 会把你在可视化编辑器里写的内容存成 Markdown 文件，
 2. 推送到 `main` 的提交触发 GitHub Actions（仓库里的 `.github/workflows/deploy.yml` 已就绪，Pages 的 Source 已设为 GitHub Actions）：先构建，再部署到 GitHub Pages。连续保存时，正在进行的部署会先完成，后续运行依次排队。
 3. 工作流跑完后（通常一两分钟），新文章出现在首页「最新信号」、归档、对应标签频道、RSS 和 sitemap 里。如果改的是旧文章，刷新线上页面即可看到。
 
+> 简历、职业经历与个人主页上的角色卡不在 Pages CMS 的表单里：它们来自仓库的 `src/data/career.ts`。要更新经历内容，请让维护者修改这个文件并推送；公开版本不放置简历 PDF 原件、手机号或私人邮箱。
+
 ### 草稿、保存与发布
 
 - **这个博客没有草稿态和定时发布。** 内容 schema 里只有标题、摘要、日期、封面、标签五个字段，`getPublishedPosts()` 会把 `src/content/posts/` 里的每一篇文章都算作已发布。写 `draft: true` 没有用，也不会因为日期在未来而隐藏。

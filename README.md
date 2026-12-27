@@ -12,20 +12,24 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 
 ![Remy 个人主页，桌面端深色主题长截图](docs/demo/personal-home.png)
 
-浅色主题效果见 [docs/demo/personal-home-light.png](docs/demo/personal-home-light.png)。
+![Remy 职业经历页，桌面端深色主题长截图](docs/demo/experience.png)
+
+浅色主题效果见 [docs/demo/personal-home-light.png](docs/demo/personal-home-light.png) 与 [docs/demo/experience-light.png](docs/demo/experience-light.png)；移动端长截图见 [docs/demo/experience-mobile.png](docs/demo/experience-mobile.png)。
 
 ## 设计理念
 
 - **Signal Log · 先发射，再校准**：首页标语是「把想法，发射出去。」文章编号叫 `TRANSMISSION`，归档叫「所有信号」，标签叫「频道」，RSS 叫「订阅信号」。命名不是装饰，而是想提醒写作的人：不必等想法完全成形。
 - **默认深色，可切浅色**：深墨色底配荧光黄绿与青色的信号色，像深夜的终端；浅色是暖纸色，适合白天。主题在首屏绘制前由内联脚本读取 `localStorage` 决定，不会闪一下白屏；切换按钮在页头，选择会记住。
 - **手写而不是套模板**：没有 UI 框架，样式全部手写。标题用 Space Grotesk，中文回落到系统字体，等宽数字与标签用 JetBrains Mono；字体经 Fontsource 自托管，不请求第三方。
+- **把简历做成可读的档案，而不是一张附件**：职业经历页沿用 Signal Log 的终端仪表风格，用结果读数、时间线和工作台卡片讲清楚做过什么，既有醒目的数据，也保留能说明判断过程的细节；手机上按单列自然阅读。
 - **克制的隐私**：没有追踪脚本、没有广告、没有评论区，不主动加载第三方资源。
 - **为写作服务**：博主不需要写 Markdown——在 Pages CMS 的可视化编辑器里写好保存，剩下的交给 GitHub Actions。
 
 ## 功能
 
 - **首页**：标语 Hero、Canvas 实时信号控制台 `signal://remy/live`（带 SVG 回退）、最新信号大卡片、最近文章、频道网格、简介与「现在」。
-- **个人主页 `/me/`**：把站点的「信号源」人格化成一张原创 R 头像卡——深墨控制台面板里，荧光黄绿的 R 徽记在雷达环与网格上轻微浮动；旁边是「你好，我是 Remy.」、站点数据、简介与「现在」，下方接入最近三篇信号。桌面为左右分栏，平板与手机改为居中堆叠；深、浅主题都保留这张高对比的招牌卡。
+- **个人主页 `/me/`**：把站点的「信号源」人格化成一张原创 R 头像卡——深墨控制台面板里，荧光黄绿的 R 徽记在雷达环与网格上轻微浮动；旁边是「你好，我是 Remy.」、站点数据、简介与「现在」，下方依次是「关于这个人」、三张可点击的职业角色卡与最近三篇信号。桌面为左右分栏，平板与手机改为居中堆叠；深、浅主题都保留这张高对比的招牌卡。
+- **职业经历 `/experience/`**：把两版简历整理成公开档案页——首屏主张 + `profile://source` 档案卡、四项结果读数（97% 综合按时出货率、库存天数改善 20 天、99.74% PPAP 准时批准率、预计每年节省约 100 小时）、三段角色的倒序时间线（每条都包含带量化结果的要点、使用工具与荣誉）、教育背景、三类能力栈与联系入口。顶栏「经历」直达，`/me/` 的角色卡会跳到对应角色锚点；同时输出 `ProfilePage` JSON-LD 并加入 sitemap。只发布适合公开的版本：不含手机号、私人邮箱，也不托管简历 PDF 原件。
 - **文章页**：阅读进度条、自动目录（正文有 2 个以上二/三级标题时出现，带滚动高亮）、代码块一键复制、GFM 表格横向滚动、上一篇 / 下一篇、标签、封面或自动渐变封面、复制文章链接。
 - **内容发现**：归档页按年分组；标签聚合页与各频道页；RSS、sitemap、robots.txt、Open Graph / Twitter Card 与 JSON-LD。
 - **图文**：支持封面图与正文插图；示例封面和示意图都是脚本生成的原创图形；全站页头、页脚、个人主页、关于页与文章作者位统一使用新的 R 徽记头像。
@@ -96,12 +100,13 @@ remy_plog/
 │   ├── content.config.ts       # posts 集合的 schema
 │   ├── content/posts/          # 文章：Markdown + frontmatter（唯一的内容来源）
 │   ├── data/site.json          # 站点资料：名称、简介、关于、邮箱等
+│   ├── data/career.ts          # 经历页与 /me/ 角色预览共用数据：可选公开的简历内容
 │   ├── layouts/BaseLayout.astro
 │   ├── lib/
 │   │   ├── site.ts             # 读取并导出站点资料
 │   │   ├── posts.ts            # 排序、URL、日期、阅读时长、标签
 │   │   └── rehype-blog.mjs     # Markdown 渲染增强
-│   ├── pages/                  # 文件路由：首页、个人主页 me、文章、归档、标签、关于、studio、
+│   ├── pages/                  # 文件路由：首页、个人主页 me、经历 experience、文章、归档、标签、关于、studio、
 │   │                           # rss.xml、sitemap.xml、robots.txt、404
 │   └── styles/global.css       # 手写样式与主题变量
 └── docs/
@@ -205,6 +210,7 @@ tags: [life, notes]
 
 - **站点地址**：`astro.config.mjs` 的 `site: 'https://remyd12138.github.io'`（无尾部斜杠）；同时 `trailingSlash: 'always'`、`build.format: 'directory'`。另有 6 处硬编码了同一地址作为 fallback 或 JSON-LD/robots/RSS 的绝对 URL：`src/layouts/BaseLayout.astro`、`src/pages/index.astro`、`src/pages/robots.txt.ts`、`src/pages/rss.xml.ts`、`src/pages/sitemap.xml.ts`、`src/pages/posts/[id].astro`。换域名时只改 `astro.config.mjs` 不够，需要一并搜索替换。
 - **站点文案与资料**：`src/data/site.json`（`name`、`title`、`tagline`、`description`、`intro`、`about`、`github`、`email`、`now`、`siteNote`），由 `src/lib/site.ts` 读取导出；`email` 留空时关于页与页脚不显示邮箱。Pages CMS 的「站点资料」可改其中大部分字段，但 `name` 与 `title` 不在表单里，靠 `settings.content.merge: true` 在保存时保留——若关掉 merge，在 CMS 里保存站点资料会丢掉这两个键。
+- **经历与主页职业预览**：`src/data/career.ts` 是 `/experience/` 与 `/me/` 三张角色卡的唯一内容来源，含 `career`、`impactMetrics`、`roles`、`education`、`skillGroups`。修改经历时同时检查角色 `id`（用于 `/experience/#role-<id>` 锚点）与各角色 `tags` 数量，然后重新构建并推送即可；这部分不在 Pages CMS 的可视化表单里。切勿把简历 PDF、手机号或私人邮箱加入该文件。
 - **Pages CMS**：`.pages.yml`。注意其中的仓库 URL 与 `/studio/` 页面里的入口 URL（`app.pagescms.org/github/remyD12138/remyd12138.github.io`）；GitHub 用户名或仓库名变更时要同步改 `.pages.yml` 顶部注释、`/studio/` 页面以及本文档。
 - **媒体库**：`media.input: public/uploads`（文件实际存放处）、`media.output: /uploads`（写进内容的公开路径）、`rename: random`（上传即随机文件名）、允许 `jpg / jpeg / png / webp / gif`，`maxsize: 5242880`（5 MB）。换目录时两处要成对修改，并同步迁移已有文件。
 - **Markdown 渲染**：`astro.config.mjs` 中 `markdown.processor` 使用自建 `unified` 配置，注册 `rehype-slug`（标题锚点）与 `rehype-blog`（[src/lib/rehype-blog.mjs](src/lib/rehype-blog.mjs)：表格包 `.table-scroll`、图片懒加载、外链新窗口）。Shiki 主题为 `github-dark-default`。
@@ -216,6 +222,7 @@ tags: [life, notes]
 
 - **保存即公开**：Pages CMS 保存会把内容 commit 到 GitHub 仓库。若仓库是公开的，文章、修订历史、删除过的内容都可能被看到；不要把密钥、密码、Token、个人证件、住址、未公开的他人信息写进正文、摘要、图片或 frontmatter。误发后仅删除文章不够——Git 历史仍在，需要重写历史并轮换相关凭据。
 - **前端可见的一切都不是秘密**：`PUBLIC_` 环境变量与打包进站点的内容都是公开的。本项目当前不需要任何密钥即可构建。
+- **简历数据的公开边界**：仓库根目录的简历 PDF 被 `.gitignore` 忽略，不应提交或放进 `public/`。`/experience/` 是安全公开版，只展示工作经历、成果、教育、技能与 GitHub 入口，不含手机号和私人邮箱；这些数据一旦推送就会进入公开仓库及其历史，编辑 `src/data/career.ts` 前先确认每一项都可以公开。将来若加入更多个人信息，请先删除再重新部署，不要只依赖页面不展示。
 - **账号与权限**：Pages CMS 通过 GitHub App 获得授权，只授予所需仓库，不要勾选「所有仓库」；离开电脑时退出登录。GitHub Actions 权限按官方工作流最小化声明（`contents: read`、`pages: write`、`id-token: write`），不要在 workflow 里打印敏感信息。
 - **本站自身**：无追踪、无广告、无第三方字体或脚本请求；`/studio/` 页面带 `noindex` 且不含任何凭据，只是入口说明。公开邮箱默认留空，填写后即公开。
 - **本地文件**：`.gitignore` 已忽略 `node_modules/`、`dist/`、`.astro/`、`.env` 等生成物和根目录的简历 PDF；提交前仍建议 `git status` 核对，不要误提交 `.env`、私人笔记、带 EXIF 的原始照片。
