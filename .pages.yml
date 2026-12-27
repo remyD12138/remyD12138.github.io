@@ -16,9 +16,10 @@ content:
     exclude: []
     view:
       fields: [date, tags, title]
-      sort:
-        - field: date
-          direction: desc
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
     fields:
       - name: title
         label: 标题
