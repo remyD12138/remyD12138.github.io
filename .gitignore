@@ -4,7 +4,8 @@ dist/
 .astro/
 .vite/
 
-# local test artifacts
+# local agent/session state and test artifacts
+.memsearch/
 test-results/
 playwright-report/
 qa-output/

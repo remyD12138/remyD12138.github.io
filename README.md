@@ -8,6 +8,8 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 
 > **当前状态**：站点已上线 **<https://remyd12138.github.io/>**，源码位于公开仓库 [`remyD12138/remyD12138.github.io`](https://github.com/remyD12138/remyD12138.github.io)，`main` 每次推送都会由 [deploy.yml](.github/workflows/deploy.yml) 自动构建并发布。**在线写作还差一次博主本人授权**：请打开 [Pages CMS 写作面板](https://app.pagescms.org/github/remyD12138/remyd12138.github.io)，用 GitHub 登录并让 Pages CMS 的 GitHub App 只访问这个仓库（见[写作入口](#写作入口)）。授权前线上博客正常可读，授权后即可可视化写作。
 
+![Remy 线上首页，桌面端完整长截图](docs/demo/live-home.png)
+
 ## 设计理念
 
 - **Signal Log · 先发射，再校准**：首页标语是「把想法，发射出去。」文章编号叫 `TRANSMISSION`，归档叫「所有信号」，标签叫「频道」，RSS 叫「订阅信号」。命名不是装饰，而是想提醒写作的人：不必等想法完全成形。
