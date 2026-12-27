@@ -111,6 +111,7 @@ const routes = [
   { path: '/tags/notes/', status: 200, name: 'tag-notes' },
   { path: '/about/', status: 200, name: 'about' },
   { path: '/studio/', status: 200, name: 'studio' },
+  { path: '/posts/2026-12-27-cross-org-data-review/', status: 200, name: 'article-cross-org' },
   { path: '/posts/2026-12-27-echoes/', status: 200, name: 'article-echoes' },
   { path: '/posts/2026-12-14-ai-tools/', status: 200, name: 'article-ai' },
   { path: '/posts/2026-12-06-debugging/', status: 200, name: 'article-debug' },
@@ -134,12 +135,12 @@ try {
     if (bucket.length) fail(`${route.path}: ${bucket.join(' | ')}`);
     if (metrics.ok) pass(`${route.path} · ${metrics.title}`);
 
-    if (['home', 'me', 'experience', 'archive', 'tags', 'tag-notes', 'about', 'studio', 'article-echoes', 'article-ai', 'article-debug', '404'].includes(route.name)) {
+    if (['home', 'me', 'experience', 'archive', 'tags', 'tag-notes', 'about', 'studio', 'article-cross-org', 'article-echoes', 'article-ai', 'article-debug', '404'].includes(route.name)) {
       await shot(page, `desktop-${route.name}.png`);
     }
 
     // Accessibility audit on a representative set at desktop size.
-    if (['home', 'me', 'experience', 'archive', 'tag-notes', 'about', 'article-echoes', 'article-ai', 'studio', '404'].includes(route.name)) {
+    if (['home', 'me', 'experience', 'archive', 'tag-notes', 'about', 'article-cross-org', 'article-echoes', 'article-ai', 'studio', '404'].includes(route.name)) {
       const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
       const serious = audit.violations.filter((v) => ['serious', 'critical'].includes(v.impact || ''));
       result.axe.push({
@@ -462,6 +463,7 @@ try {
     ['/tags/notes/', 'mobile-tag-notes.png'],
     ['/about/', 'mobile-about.png'],
     ['/studio/', 'mobile-studio.png'],
+    ['/posts/2026-12-27-cross-org-data-review/', 'mobile-article-cross-org.png'],
     ['/posts/2026-12-27-echoes/', 'mobile-article-echoes.png'],
     ['/posts/2026-12-14-ai-tools/', 'mobile-article-ai.png'],
     ['/posts/2026-12-06-debugging/', 'mobile-article-debug.png'],
@@ -531,7 +533,7 @@ try {
   console.log('\nResponsive sweep');
   for (const width of [320, 360, 768, 1024]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, locale: 'zh-CN' });
-    for (const route of ['/', '/me/', '/experience/', '/posts/', '/tags/notes/', '/about/', '/studio/', '/posts/2026-12-27-echoes/', '/posts/2026-12-14-ai-tools/']) {
+    for (const route of ['/', '/me/', '/experience/', '/posts/', '/tags/notes/', '/about/', '/studio/', '/posts/2026-12-27-cross-org-data-review/', '/posts/2026-12-27-echoes/', '/posts/2026-12-14-ai-tools/']) {
       const { page, bucket } = await open(ctx, route);
       const metrics = await layoutMetrics(page);
       if (metrics.scrollWidth > metrics.viewport + 1) fail(`${width}px ${route}: overflow ${metrics.scrollWidth}`);

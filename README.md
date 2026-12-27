@@ -147,7 +147,7 @@ tags: [life, notes]
 - **Pages CMS 新建的文件名规则**：`.pages.yml` 中模板为 `{year}-{month}-{day}-{hour}{minute}{second}.md`，生成的是创建时刻的时间戳文件名；这同样合法，只是一个由创建时间决定的网址。之后改标题不会改网址；手动重命名会让旧链接失效。
 - **内部图片引用**：正文里写 `/uploads/<文件名>`（不要写 `public/uploads/...`，也不要写本机路径）。
 
-现有 5 篇示例文章：`2026-11-28-slow-weekend.md`、`2026-12-06-debugging.md`、`2026-12-14-ai-tools.md`、`2026-12-21-why-blog.md`、`2026-12-27-echoes.md`，分别演示了列表与引用、代码块、GFM 表格、长文排版与正文插图。站的标签来自它们：`notes`、`writing`、`ideas`、`tech`、`ai`、`life`。
+现有 5 篇示例文章：`2026-11-28-slow-weekend.md`、`2026-12-06-debugging.md`、`2026-12-14-ai-tools.md`、`2026-12-21-why-blog.md`、`2026-12-27-echoes.md`，分别演示了列表与引用、代码块、GFM 表格、长文排版与正文插图。另有首篇正式文章 `2026-12-27-cross-org-data-review.md`《数据库在别人的网络域里，批注连上传都传不进去》：从跨组织数据评审的批注上传断点讲起，说明把共享存储移到跨域可达的 SharePoint List 后，如何沿 Excel → VBA → Power Automate → SharePoint List → Unified Report 的链路保存并在数据刷新时带回最新批注。站的标签来自这些文章：`notes`、`writing`、`ideas`、`tech`、`ai`、`life`。
 
 ## 写作入口
 
