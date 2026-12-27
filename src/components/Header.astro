@@ -2,6 +2,7 @@
 const pathname = Astro.url.pathname;
 const links = [
   { href: '/', label: '首页', active: pathname === '/' },
+  { href: '/me/', label: '个人主页', active: pathname.startsWith('/me/') },
   { href: '/posts/', label: '文章', active: pathname.startsWith('/posts/') },
   { href: '/tags/', label: '主题', active: pathname.startsWith('/tags/') },
   { href: '/about/', label: '关于', active: pathname.startsWith('/about/') },
@@ -10,7 +11,7 @@ const links = [
 <header class="site-header" data-site-header>
   <div class="container header-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">R<i></i></span>
+      <img class="brand-mark" src="/avatar/remy-r-128.png" width="34" height="34" alt="" decoding="async" />
       <span class="brand-name">Remy<span class="brand-dot">.</span></span>
     </a>
 

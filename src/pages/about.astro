@@ -91,7 +91,7 @@ const facts = [
       <aside class="about-side" aria-label="个人名片">
         <div class="profile-card">
           <div class="profile-top">
-            <div class="profile-logo" aria-hidden="true">R<i></i></div>
+            <img class="profile-logo" src="/avatar/remy-r-128.png" width="58" height="58" alt="" loading="lazy" decoding="async" />
             <div>
               <p class="profile-name">Remy</p>
               <p class="profile-role">WRITER · MAKER · CURIOUS</p>
@@ -107,6 +107,7 @@ const facts = [
               )
             }
             {hasEmail && <a href={`mailto:${site.email}`}>发邮件 <ArrowUpRight size={14} /></a>}
+            <a href="/me/">个人主页</a>
             <a href="/rss.xml">RSS 订阅</a>
             <a href="/studio/">写作台 <ArrowUpRight size={14} /></a>
           </div>

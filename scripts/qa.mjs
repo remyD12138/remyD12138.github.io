@@ -104,6 +104,7 @@ async function layoutMetrics(page) {
 
 const routes = [
   { path: '/', status: 200, name: 'home' },
+  { path: '/me/', status: 200, name: 'me' },
   { path: '/posts/', status: 200, name: 'archive' },
   { path: '/tags/', status: 200, name: 'tags' },
   { path: '/tags/notes/', status: 200, name: 'tag-notes' },
@@ -132,12 +133,12 @@ try {
     if (bucket.length) fail(`${route.path}: ${bucket.join(' | ')}`);
     if (metrics.ok) pass(`${route.path} · ${metrics.title}`);
 
-    if (['home', 'archive', 'tags', 'tag-notes', 'about', 'studio', 'article-echoes', 'article-ai', 'article-debug', '404'].includes(route.name)) {
+    if (['home', 'me', 'archive', 'tags', 'tag-notes', 'about', 'studio', 'article-echoes', 'article-ai', 'article-debug', '404'].includes(route.name)) {
       await shot(page, `desktop-${route.name}.png`);
     }
 
     // Accessibility audit on a representative set at desktop size.
-    if (['home', 'archive', 'tag-notes', 'about', 'article-echoes', 'article-ai', 'studio', '404'].includes(route.name)) {
+    if (['home', 'me', 'archive', 'tag-notes', 'about', 'article-echoes', 'article-ai', 'studio', '404'].includes(route.name)) {
       const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
       const serious = audit.violations.filter((v) => ['serious', 'critical'].includes(v.impact || ''));
       result.axe.push({
@@ -323,6 +324,57 @@ try {
     result.interactions.linksChecked = hrefs.length;
     await page.close();
   }
+
+  // Personal homepage: new R avatar, its links, and the latest three posts.
+  console.log('\nPersonal homepage');
+  {
+    const { page, bucket } = await open(desktop, '/me/');
+    const profile = await page.evaluate(() => {
+      const avatar = document.querySelector('.me-avatar');
+      const cards = [...document.querySelectorAll('.me-post-grid .post-card-title a')].map((a) => ({
+        title: a.textContent.trim(),
+        href: a.getAttribute('href'),
+      }));
+      return {
+        avatarLoaded: Boolean(avatar?.complete && avatar.naturalWidth > 0),
+        avatarWidth: avatar?.naturalWidth || 0,
+        cardCount: cards.length,
+        cards,
+        aboutHref: document.querySelector('.me-file .section-link')?.getAttribute('href'),
+        allHref: document.querySelector('.me-writing .section-link')?.getAttribute('href'),
+        icon: document.querySelector('link[rel="icon"][sizes="32x32"]')?.getAttribute('href'),
+      };
+    });
+    result.interactions.me = profile;
+    if (!profile.avatarLoaded) fail('/me/: avatar image did not load');
+    else pass(`/me/: R avatar loaded (${profile.avatarWidth}px source)`);
+    if (profile.cardCount < 1 || profile.cardCount > 3) fail(`/me/: expected 1–3 featured cards, got ${profile.cardCount}`);
+    else pass(`/me/: ${profile.cardCount} latest transmission(s) listed`);
+    if (profile.aboutHref !== '/about/' || profile.allHref !== '/posts/') fail('/me/: section links do not point to /about/ and /posts/');
+    else pass('/me/: section links point to about and archive');
+    if (profile.icon !== '/avatar/remy-r-32.png') fail(`/me/: favicon is ${profile.icon}`);
+    else pass('/me/: favicon uses the new R avatar');
+    const hrefs = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')))]);
+    const broken = [];
+    for (const href of hrefs) {
+      const res = await desktop.request.get(`${base}${href}`);
+      if (!res.ok()) broken.push(`${href} (${res.status()})`);
+    }
+    if (broken.length) fail(`/me/ internal links: ${broken.join(', ')}`);
+    else pass(`/me/: ${hrefs.length} internal links resolve`);
+    if (bucket.length) fail(`/me/: ${bucket.join(' | ')}`);
+    else pass('/me/: no console or page errors');
+    await page.close();
+  }
+
+  // Reused avatar on the rest of the site.
+  {
+    const { page } = await open(desktop, '/about/');
+    const logo = await page.locator('.profile-logo').evaluate((img) => ({ loaded: img.complete && img.naturalWidth > 0, src: img.getAttribute('src') }));
+    if (!logo.loaded || logo.src !== '/avatar/remy-r-128.png') fail(`/about/: profile avatar missing (${JSON.stringify(logo)})`);
+    else pass('/about/: profile card uses the R avatar');
+    await page.close();
+  }
   await desktop.close();
 
   // ───────────── mobile pass ─────────────
@@ -330,6 +382,7 @@ try {
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'zh-CN', colorScheme: 'dark' });
   const mobileRoutes = [
     ['/', 'mobile-home.png'],
+    ['/me/', 'mobile-me.png'],
     ['/posts/', 'mobile-archive.png'],
     ['/tags/', 'mobile-tags.png'],
     ['/tags/notes/', 'mobile-tag-notes.png'],
@@ -404,13 +457,15 @@ try {
   console.log('\nResponsive sweep');
   for (const width of [320, 360, 768, 1024]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, locale: 'zh-CN' });
-    for (const route of ['/', '/posts/', '/tags/notes/', '/about/', '/studio/', '/posts/2026-12-27-echoes/', '/posts/2026-12-14-ai-tools/']) {
+    for (const route of ['/', '/me/', '/posts/', '/tags/notes/', '/about/', '/studio/', '/posts/2026-12-27-echoes/', '/posts/2026-12-14-ai-tools/']) {
       const { page, bucket } = await open(ctx, route);
       const metrics = await layoutMetrics(page);
       if (metrics.scrollWidth > metrics.viewport + 1) fail(`${width}px ${route}: overflow ${metrics.scrollWidth}`);
       if (bucket.length) fail(`${width}px ${route}: ${bucket.join(' | ')}`);
       if (width === 360 && route === '/') await shot(page, 'w360-home.png');
+      if (width === 360 && route === '/me/') await shot(page, 'w360-me.png');
       if (width === 768 && route === '/') await shot(page, 'w768-home.png');
+      if (width === 768 && route === '/me/') await shot(page, 'w768-me.png');
       await page.close();
     }
     pass(`${width}px sweep complete`);

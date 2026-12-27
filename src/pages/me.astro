@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import PostCard from '../components/PostCard.astro';
+import Arrow from '../components/Arrow.astro';
+import ArrowUpRight from '../components/ArrowUpRight.astro';
+import { site, aboutParagraphs } from '../lib/site';
+import { getPublishedPosts, collectTags } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const tags = collectTags(posts);
+const recent = posts.slice(0, 3);
+const intro = aboutParagraphs.slice(0, 2);
+const base = Astro.site ?? new URL('https://remyd12138.github.io');
+const pageUrl = new URL('/me/', base).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: `${site.name} · 个人主页`,
+  url: pageUrl,
+  description: site.description,
+  inLanguage: 'zh-CN',
+  mainEntity: {
+    '@type': 'Person',
+    name: site.name,
+    url: pageUrl,
+    image: new URL('/avatar/remy-r-1024.png', base).href,
+    description: site.description,
+    ...(site.github ? { sameAs: [site.github] } : {}),
+  },
+};
+---
+
+<BaseLayout
+  title="个人主页"
+  description={`${site.name} 的个人主页：写代码，也写字。${site.description}`}
+  jsonLd={jsonLd}
+>
+  <article class="me-page">
+    <section class="me-hero" aria-labelledby="me-title">
+      <div class="container me-hero-grid">
+        <div class="me-hero-copy">
+          <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span> PERSONAL HOMEPAGE · 个人主页</p>
+          <h1 class="me-title" id="me-title">
+            <span class="me-title-hi">你好，<br />我是 </span><span class="me-title-name">Remy</span><span class="me-title-dot">.</span>
+          </h1>
+          <p class="me-role">SIGNAL SOURCE / 写代码，也写字。</p>
+          <p class="me-lead">{site.intro}</p>
+          <div class="hero-actions me-actions">
+            <a class="btn btn-primary" href="/posts/">
+              <span>读我的文章</span>
+              <Arrow />
+            </a>
+            <a class="btn btn-ghost" href="/about/">关于我</a>
+          </div>
+          <ul class="me-facts" aria-label="信号站概况">
+            <li>
+              <strong>{String(posts.length).padStart(2, '0')}</strong>
+              <span>篇已发射</span>
+            </li>
+            <li>
+              <strong>{String(tags.length).padStart(2, '0')}</strong>
+              <span>个频道</span>
+            </li>
+            <li>
+              <strong class="me-facts-open">OPEN</strong>
+              <span>随时接收</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="me-portrait">
+          <div class="me-card">
+            <div class="me-card-top">
+              <span class="me-card-path"><span class="me-card-prompt">R:</span> profile / source</span>
+              <span class="me-card-live"><i aria-hidden="true"></i> ON AIR</span>
+            </div>
+            <div class="me-card-stage">
+              <span class="me-ring me-ring-a" aria-hidden="true"></span>
+              <span class="me-ring me-ring-b" aria-hidden="true"></span>
+              <div class="me-avatar-wrap">
+                <img
+                  class="me-avatar"
+                  src="/avatar/remy-r-1024.png"
+                  srcset="/avatar/remy-r-512.png 512w, /avatar/remy-r-1024.png 1024w"
+                  sizes="(max-width: 980px) 330px, 330px"
+                  width="1024"
+                  height="1024"
+                  alt="Remy 的信号徽记头像：荧光黄绿底上的黑色 R 与雷达波纹"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </div>
+            </div>
+            <div class="me-card-foot">
+              <div class="me-card-ident">
+                <strong>Remy</strong>
+                <span>WRITER · MAKER · CURIOUS</span>
+              </div>
+              <span class="me-card-channel"><span>SOURCE</span> CH / 000</span>
+            </div>
+          </div>
+          <span class="me-card-badge" aria-hidden="true"><i></i> SIGNAL SOURCE / R-000</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="me-file" aria-labelledby="me-file-heading">
+      <div class="container">
+        <SectionHeader
+          index="01"
+          eyebrow="OPERATOR FILE"
+          title="关于这个人"
+          href="/about/"
+          linkLabel="完整关于"
+          id="me-file-heading"
+        />
+
+        <div class="me-file-grid">
+          <div class="me-bio-card">
+            <div class="me-panel-head">
+              <span class="me-panel-kicker">PROFILE / 自述</span>
+              <span class="me-panel-code">R / 001</span>
+            </div>
+            <p class="me-bio-quote">
+              <span class="me-bio-lead">写代码，也写字。</span>
+              <span class="me-bio-sub">相信把想法讲清楚，是一种温柔的创造力。</span>
+            </p>
+            <div class="me-bio-text">
+              {(intro.length > 0 ? intro : [site.intro]).map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+            <div class="me-bio-links">
+              {
+                site.github && (
+                  <a class="text-link" href={site.github} target="_blank" rel="noopener noreferrer">
+                    GitHub <ArrowUpRight size={16} />
+                  </a>
+                )
+              }
+              <a class="text-link" href="/rss.xml">订阅信号 <Arrow size={16} /></a>
+            </div>
+          </div>
+
+          <aside class="me-now-card" aria-labelledby="me-now-title">
+            <div class="me-panel-head">
+              <h2 class="me-panel-kicker" id="me-now-title">NOW / 现在</h2>
+              <span class="me-panel-status"><span class="signal-dot" aria-hidden="true"></span> 持续更新中</span>
+            </div>
+            {
+              site.now.length > 0 ? (
+                <ol class="me-now-list">
+                  {site.now.map((item, index) => (
+                    <li>
+                      <span class="me-now-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                      <div>
+                        <h3>{item.label}</h3>
+                        <p>{item.text}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p class="me-now-empty">此刻正在安静地生活，新的动态还在路上。</p>
+              )
+            }
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="me-writing" aria-labelledby="me-writing-heading">
+      <div class="container">
+        <SectionHeader
+          index="02"
+          eyebrow="LATEST TRANSMISSIONS"
+          title="最近发射的信号"
+          href="/posts/"
+          linkLabel="全部文章"
+          id="me-writing-heading"
+        />
+        {
+          recent.length > 0 ? (
+            <div class="post-grid me-post-grid">
+              {recent.map((post) => <PostCard post={post} />)}
+            </div>
+          ) : (
+            <div class="empty-state">
+              <span class="empty-code">NO SIGNAL YET</span>
+              <h3>第一束信号还在路上。</h3>
+              <p>去文章归档看看，或者打开写作台，写下此刻的一个想法。</p>
+              <a class="btn btn-primary" href="/studio/">打开写作台 <Arrow /></a>
+            </div>
+          )
+        }
+      </div>
+    </section>
+  </article>
+</BaseLayout>

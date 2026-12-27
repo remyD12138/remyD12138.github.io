@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Remy · 守台员 / Signal Keeper</title>
+  <desc id="desc">A cream paper-radio character with glowing lime eyes, a smile, cyan cheeks and a transmitting antenna, drawn in ink, lime and cyan for Remy's Signal Log.</desc>
+  
+  <defs>
+    <radialGradient id="kbg" cx="50%" cy="42%" r="78%">
+      <stop offset="0" stop-color="#10282E"/>
+      <stop offset=".5" stop-color="#0A181F"/>
+      <stop offset="1" stop-color="#04090D"/>
+    </radialGradient>
+    <radialGradient id="klightBg" cx="50%" cy="40%" r="82%">
+      <stop offset="0" stop-color="#FCFAF3"/>
+      <stop offset=".55" stop-color="#F3EEE2"/>
+      <stop offset="1" stop-color="#E9E1D1"/>
+    </radialGradient>
+    <pattern id="kgridLime" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#C8FF4D" stroke-opacity=".055" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="kgridInk" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#14191D" stroke-opacity=".075" stroke-width="1.2"/>
+    </pattern>
+    <linearGradient id="kcream" x1="0" y1="0" x2=".75" y2="1">
+      <stop offset="0" stop-color="#FBF6E8"/>
+      <stop offset=".52" stop-color="#F0EADA"/>
+      <stop offset="1" stop-color="#D5CAB2"/>
+    </linearGradient>
+    <linearGradient id="kcreamEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C4B493"/>
+      <stop offset="1" stop-color="#938366"/>
+    </linearGradient>
+    <linearGradient id="kscreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12242C"/>
+      <stop offset="1" stop-color="#050B0F"/>
+    </linearGradient>
+    <linearGradient id="klime" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4FFD6"/>
+      <stop offset=".45" stop-color="#E4FF8F"/>
+      <stop offset="1" stop-color="#C8FF4D"/>
+    </linearGradient>
+    <radialGradient id="korb" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".35" stop-color="#F2FFD0"/>
+      <stop offset="1" stop-color="#C8FF4D"/>
+    </radialGradient>
+    <linearGradient id="kjacket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#15343E"/>
+      <stop offset="1" stop-color="#091920"/>
+    </linearGradient>
+    <pattern id="kscan" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="2" fill="#FFFFFF" fill-opacity=".035"/>
+    </pattern>
+    <filter id="kglow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="kglowSoft" x="-100%" y="-110%" width="300%" height="320%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <filter id="klift" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="30" stdDeviation="26" flood-color="#000000" flood-opacity=".55"/>
+    </filter>
+    <filter id="kliftLight" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#2D2814" flood-opacity=".30"/>
+    </filter>
+  </defs>
+  <defs>
+    <clipPath id="krounded"><rect x="0" y="0" width="1024" height="1024" rx="216"/></clipPath>
+    <clipPath id="kcircle"><circle cx="512" cy="512" r="512"/></clipPath>
+    <clipPath id="ksquare"><rect x="0" y="0" width="1024" height="1024"/></clipPath>
+    <clipPath id="kscreenClip"><rect x="300" y="410" width="424" height="272" rx="102"/></clipPath>
+  </defs>
+  <g clip-path="url(#kcircle)">
+    <!-- backdrop -->
+    <rect width="1024" height="1024" fill="url(#kbg)"/>
+    <rect width="1024" height="1024" fill="url(#kgridLime)"/>
+
+    <!-- broadcast field radiating from the antenna tip -->
+    <g fill="none" stroke="#C8FF4D">
+      <circle cx="512" cy="196" r="96" stroke-opacity="0.34" stroke-width="2.5"/>
+      <circle cx="512" cy="196" r="182" stroke-opacity="0.22" stroke-width="2.5" stroke-dasharray="3 13"/>
+      <circle cx="512" cy="196" r="282" stroke-opacity="0.17" stroke-width="2.5"/>
+      <circle cx="512" cy="196" r="398" stroke-opacity="0.12" stroke-width="2.5" stroke-dasharray="3 15"/>
+      <circle cx="512" cy="196" r="532" stroke-opacity="0.09" stroke-width="2.5"/>
+    </g>
+    <circle cx="512" cy="196" r="282" fill="none" stroke="#5CE1E6" stroke-opacity="0.55" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 180" stroke-dashoffset="-26" transform="rotate(-38 512 196)"/>
+    <circle cx="512" cy="196" r="398" fill="none" stroke="#5CE1E6" stroke-opacity="0.72" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 310" stroke-dashoffset="-120" transform="rotate(31 512 196)"/>
+    <circle cx="720" cy="299" r="7" fill="#5CE1E6" opacity=".9"/>
+    <g opacity="0.62">
+      <g fill="#C8FF4D">
+        <circle cx="162" cy="212" r="3.4"/><circle cx="854" cy="136" r="3"/><circle cx="128" cy="712" r="2.6"/>
+        <circle cx="888" cy="806" r="3.2"/><circle cx="250" cy="124" r="2.2"/><circle cx="800" cy="920" r="2.4"/>
+      </g>
+      <g fill="#5CE1E6">
+        <circle cx="206" cy="330" r="3"/><circle cx="838" cy="380" r="2.8"/><circle cx="116" cy="560" r="2.8"/>
+      </g>
+    </g>
+
+    <!-- warm aura behind the keeper -->
+    <ellipse cx="512" cy="600" rx="365" ry="330" fill="#C8FF4D" opacity="0.085" filter="url(#kglowSoft)"/>
+
+    <!-- broadcast arcs -->
+    <g fill="none" stroke="#C8FF4D" stroke-linecap="round">
+      <path d="M 438 146 A 90 90 0 0 0 438 250" stroke-width="12" stroke-opacity="0.92"/>
+      <path d="M 586 146 A 90 90 0 0 1 586 250" stroke-width="12" stroke-opacity="0.92"/>
+      <path d="M 398 116 A 138 138 0 0 0 398 280" stroke-width="10" stroke-opacity="0.5"/>
+      <path d="M 626 116 A 138 138 0 0 1 626 280" stroke-width="10" stroke-opacity="0.5"/>
+    </g>
+
+    <!-- torso: neck, jacket, collar, signal badge -->
+    <rect x="470" y="770" width="84" height="76" rx="26" fill="#122B34"/>
+    <path d="M 300 1024 C 300 878 384 812 512 812 C 640 812 724 878 724 1024 Z" fill="url(#kjacket)"/>
+    <path d="M 322 1024 C 322 900 394 824 512 824 C 630 824 702 900 702 1024" fill="none" stroke="#C8FF4D" stroke-opacity="0.28" stroke-width="3"/>
+    <rect x="440" y="800" width="144" height="50" rx="25" fill="#08161C" stroke="#C8FF4D" stroke-opacity=".55" stroke-width="3"/>
+    <circle cx="512" cy="825" r="8" fill="#C8FF4D"/>
+    <g>
+      <rect x="350" y="902" width="108" height="68" rx="22" fill="#C8FF4D"/>
+      <g fill="#071018">
+        <rect x="372" y="932" width="8" height="16" rx="4"/>
+        <rect x="387" y="922" width="8" height="36" rx="4"/>
+        <rect x="402" y="914" width="8" height="52" rx="4"/>
+        <rect x="417" y="926" width="8" height="28" rx="4"/>
+        <rect x="432" y="936" width="8" height="10" rx="4"/>
+      </g>
+    </g>
+
+    <!-- antenna -->
+    <line x1="512" y1="356" x2="512" y2="200" stroke="#E9E1CE" stroke-width="15" stroke-linecap="round"/>
+    <line x1="507" y1="350" x2="507" y2="214" stroke="#FFFDF6" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+
+    <!-- side knobs / headphones -->
+    <g filter="url(#klift)">
+      <rect x="160" y="488" width="130" height="186" rx="58" fill="url(#kcream)"/>
+      <rect x="734" y="488" width="130" height="186" rx="58" fill="url(#kcream)"/>
+    </g>
+    <rect x="162" y="490" width="126" height="182" rx="56" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="3"/>
+    <rect x="736" y="490" width="126" height="182" rx="56" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="3"/>
+    <path d="M 200 668 Q 180 652 186 610" fill="none" stroke="#B6A88C" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 824 668 Q 844 652 838 610" fill="none" stroke="#B6A88C" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="225" cy="581" r="34" fill="#071018"/>
+    <circle cx="799" cy="581" r="34" fill="#071018"/>
+    <circle cx="225" cy="581" r="15" fill="#C8FF4D"/>
+    <circle cx="799" cy="581" r="15" fill="#5CE1E6"/>
+    <circle cx="225" cy="581" r="34" fill="none" stroke="#C8FF4D" stroke-opacity="0.38" stroke-width="2.5"/>
+    <circle cx="799" cy="581" r="34" fill="none" stroke="#5CE1E6" stroke-opacity="0.4" stroke-width="2.5"/>
+
+    <!-- head: chunky cream transceiver -->
+    <g filter="url(#klift)">
+      <rect x="236" y="358" width="552" height="448" rx="136" fill="url(#kcreamEdge)"/>
+      <rect x="236" y="346" width="552" height="446" rx="136" fill="url(#kcream)"/>
+    </g>
+    <rect x="238" y="348" width="548" height="442" rx="134" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="3.5"/>
+    <path d="M 288 404 C 304 370 338 358 384 358 H 500" fill="none" stroke="#FFFFFF" stroke-opacity="0.62" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- face screen -->
+    <rect x="294" y="404" width="436" height="284" rx="109" fill="none" stroke="#B5A88C" stroke-opacity=".8" stroke-width="4"/>
+    <rect x="300" y="410" width="424" height="272" rx="102" fill="url(#kscreen)"/>
+    <g clip-path="url(#kscreenClip)">
+      <rect x="300" y="410" width="424" height="272" fill="url(#kscan)"/>
+      <ellipse cx="512" cy="672" rx="205" ry="70" fill="#C8FF4D" opacity=".09" filter="url(#kglow)"/>
+      <path d="M 300 510 L 724 402 L 724 452 L 300 566 Z" fill="#FFFFFF" opacity=".045"/>
+    </g>
+    <rect x="300" y="410" width="424" height="272" rx="102" fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="3"/>
+
+    <!-- eyes: glowing signal pills -->
+    <g filter="url(#kglow)" opacity=".9">
+      <rect x="388" y="490" width="64" height="106" rx="32" fill="#C8FF4D"/>
+      <rect x="572" y="490" width="64" height="106" rx="32" fill="#C8FF4D"/>
+    </g>
+    <rect x="388" y="490" width="64" height="106" rx="32" fill="url(#klime)"/>
+    <rect x="572" y="490" width="64" height="106" rx="32" fill="url(#klime)"/>
+    <rect x="400" y="504" width="15" height="30" rx="7.5" fill="#FFFFFF" opacity=".72"/>
+    <rect x="584" y="504" width="15" height="30" rx="7.5" fill="#FFFFFF" opacity=".72"/>
+
+    <!-- smile: a little carrier wave -->
+    <path d="M 468 620 Q 512 660 556 620" fill="none" stroke="#C8FF4D" stroke-width="16" stroke-linecap="round" filter="url(#kglow)" opacity=".75"/>
+    <path d="M 468 620 Q 512 660 556 620" fill="none" stroke="url(#klime)" stroke-width="16" stroke-linecap="round"/>
+
+    <!-- cyan cheeks -->
+    <g filter="url(#kglow)" opacity=".7">
+      <circle cx="352" cy="592" r="12" fill="#5CE1E6"/>
+      <circle cx="672" cy="592" r="12" fill="#5CE1E6"/>
+    </g>
+    <circle cx="352" cy="592" r="10" fill="#5CE1E6"/>
+    <circle cx="672" cy="592" r="10" fill="#5CE1E6"/>
+
+    <!-- antenna orb -->
+    <circle cx="512" cy="196" r="78" fill="#C8FF4D" opacity="0.5" filter="url(#kglowSoft)"/>
+    <circle cx="512" cy="196" r="38" fill="#C8FF4D" opacity=".85" filter="url(#kglow)"/>
+    <circle cx="512" cy="196" r="29" fill="url(#korb)"/>
+    <circle cx="503" cy="186" r="7" fill="#FFFFFF" opacity=".9"/>
+    <circle cx="512" cy="196" r="29" fill="none" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="2.5"/>
+  </g>
+  
+</svg>

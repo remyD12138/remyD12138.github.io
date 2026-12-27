@@ -10,6 +10,10 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 
 ![Remy 线上首页，桌面端完整长截图](docs/demo/live-home.png)
 
+![Remy 个人主页，桌面端深色主题长截图](docs/demo/personal-home.png)
+
+浅色主题效果见 [docs/demo/personal-home-light.png](docs/demo/personal-home-light.png)。
+
 ## 设计理念
 
 - **Signal Log · 先发射，再校准**：首页标语是「把想法，发射出去。」文章编号叫 `TRANSMISSION`，归档叫「所有信号」，标签叫「频道」，RSS 叫「订阅信号」。命名不是装饰，而是想提醒写作的人：不必等想法完全成形。
@@ -21,9 +25,10 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 ## 功能
 
 - **首页**：标语 Hero、Canvas 实时信号控制台 `signal://remy/live`（带 SVG 回退）、最新信号大卡片、最近文章、频道网格、简介与「现在」。
+- **个人主页 `/me/`**：把站点的「信号源」人格化成一张原创 R 头像卡——深墨控制台面板里，荧光黄绿的 R 徽记在雷达环与网格上轻微浮动；旁边是「你好，我是 Remy.」、站点数据、简介与「现在」，下方接入最近三篇信号。桌面为左右分栏，平板与手机改为居中堆叠；深、浅主题都保留这张高对比的招牌卡。
 - **文章页**：阅读进度条、自动目录（正文有 2 个以上二/三级标题时出现，带滚动高亮）、代码块一键复制、GFM 表格横向滚动、上一篇 / 下一篇、标签、封面或自动渐变封面、复制文章链接。
 - **内容发现**：归档页按年分组；标签聚合页与各频道页；RSS、sitemap、robots.txt、Open Graph / Twitter Card 与 JSON-LD。
-- **图文**：支持封面图与正文插图；示例封面和示意图都是脚本生成的原创图形。
+- **图文**：支持封面图与正文插图；示例封面和示意图都是脚本生成的原创图形；全站页头、页脚、个人主页、关于页与文章作者位统一使用新的 R 徽记头像。
 - **关于页**：自我介绍、现在关注、站点说明、联系方式（邮箱留空则不显示）。
 - **个性化**：深 / 浅主题切换并持久化；页头与移动端导航。
 - **写作入口**：Pages CMS 可视化编辑器（见 [docs/WRITING.md](docs/WRITING.md)），站内 `/studio/` 写作台给出了入口与提醒。
@@ -40,7 +45,7 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 | 样式与交互 | 手写 CSS + 原生 JavaScript，无 UI 框架 |
 | 字体 | `@fontsource-variable/space-grotesk`、`@fontsource-variable/jetbrains-mono`（自托管） |
 | 订阅与 SEO | `@astrojs/rss`，自写 sitemap / robots，JSON-LD |
-| 图形资源 | `sharp` + `scripts/generate-assets.mjs` 程序化生成 SVG 并渲染为 PNG |
+| 图形资源 | `sharp` + `scripts/generate-assets.mjs` 程序化生成封面、示意图与 OG 图；`avatar/build-avatar.mjs` 生成 R 徽记头像，选用版本导出到 `public/avatar/` |
 | 质量保障 | Playwright + axe-core（`scripts/qa.mjs`，桌面 / 移动 / 多宽度 / 无障碍 / 主题 / 交互） |
 | 包管理 | pnpm 11.28.5（`packageManager` 字段），Node.js `>=22.23.4` |
 | 写作与发布 | Pages CMS（GitHub App，可视化富文本，已授权）+ GitHub Actions + GitHub Pages（已上线） |
@@ -67,7 +72,7 @@ pnpm test:e2e       # 运行端到端 QA（scripts/qa.mjs），需要先有 prev
 
 [scripts/qa.mjs](scripts/qa.mjs) 默认访问 `http://127.0.0.1:4321`，可用环境变量 `QA_BASE_URL` 覆盖（例如 PowerShell 里先执行 `$env:QA_BASE_URL = "http://localhost:4321"` 再 `pnpm test:e2e`）。它通过 `CHROME_PATH` 或系统已安装的 Chrome / Edge 启动 Playwright，因此本机需装有其一。脚本每次会重建 `qa-output/`，把截图与 `report.json` 写在其中；有失败时以非零状态退出。QA 对示例文章有硬编码检查（例如归档、表格、代码复制、首页内链），请不要随意删除或重命名 `src/content/posts/` 里的示例文章，否则需要同步调整脚本。
 
-其他脚本：`pnpm assets` 重新生成封面、示意图、OG 图与图标并写入 `public/`（仅维护视觉资产时使用）。
+其他脚本：`pnpm assets` 重新生成封面、示意图、OG 图与通用图标并写入 `public/`（仅维护视觉资产时使用，不会覆盖 `public/avatar/`）；头像源文件与生成方式见 [avatar/README.md](avatar/README.md)。
 
 ## 目录结构
 
@@ -76,10 +81,12 @@ remy_plog/
 ├── .github/workflows/deploy.yml # GitHub Actions：pnpm 构建并发布到 GitHub Pages
 ├── .pages.yml                  # Pages CMS 配置：文章集合、站点资料、媒体库、字段
 ├── astro.config.mjs            # Astro 配置：site、trailingSlash、unified/rehype、Shiki
+├── avatar/                     # 原创头像资产库与生成脚本；本站在用版本已导出到 public/avatar/
 ├── package.json / pnpm-lock.yaml
 ├── tsconfig.json
 ├── public/                     # 原样发布的静态资源
-│   ├── favicon.svg / apple-touch-icon.png / og-default.png
+│   ├── avatar/                 # R 徽记头像与站点图标：32 / 64 / 128 / 180 / 256 / 512 / 1024 px
+│   ├── favicon.svg / apple-touch-icon.png / og-default.png # 通用素材（前两个不再被页面引用）
 │   └── uploads/                # Pages CMS 上传目录 + 示例封面与正文示意图
 ├── scripts/
 │   ├── generate-assets.mjs     # 程序化生成所有位图素材（pnpm assets）
@@ -94,7 +101,7 @@ remy_plog/
 │   │   ├── site.ts             # 读取并导出站点资料
 │   │   ├── posts.ts            # 排序、URL、日期、阅读时长、标签
 │   │   └── rehype-blog.mjs     # Markdown 渲染增强
-│   ├── pages/                  # 文件路由：首页、文章、归档、标签、关于、studio、
+│   ├── pages/                  # 文件路由：首页、个人主页 me、文章、归档、标签、关于、studio、
 │   │                           # rss.xml、sitemap.xml、robots.txt、404
 │   └── styles/global.css       # 手写样式与主题变量
 └── docs/
@@ -202,6 +209,7 @@ tags: [life, notes]
 - **媒体库**：`media.input: public/uploads`（文件实际存放处）、`media.output: /uploads`（写进内容的公开路径）、`rename: random`（上传即随机文件名）、允许 `jpg / jpeg / png / webp / gif`，`maxsize: 5242880`（5 MB）。换目录时两处要成对修改，并同步迁移已有文件。
 - **Markdown 渲染**：`astro.config.mjs` 中 `markdown.processor` 使用自建 `unified` 配置，注册 `rehype-slug`（标题锚点）与 `rehype-blog`（[src/lib/rehype-blog.mjs](src/lib/rehype-blog.mjs)：表格包 `.table-scroll`、图片懒加载、外链新窗口）。Shiki 主题为 `github-dark-default`。
 - **主题**：默认 `data-theme="dark"`，`localStorage` 键 `remy-theme`，可选 `light`；`BaseLayout.astro` 的首屏内联脚本负责无闪烁恢复，`theme-color` 随之在 `#070A0F`（深）与 `#F3EFE6`（浅）之间切换。
+- **头像与站点图标**：页面全部引用 `public/avatar/remy-r-*.png`：`BaseLayout.astro` 用 32 / 64 px 作 favicon、180 px 作 Apple Touch Icon；页头与页脚品牌标、主页卡片和文章作者位用 128 / 512 / 1024 px。头像是深墨底上荧光黄绿的 R 徽记，在两种主题下保持同一张图；个人主页的卡片容器与 CSS 光晕另写在 `src/styles/global.css` 的「personal homepage · /me/」段落。
 - **质量脚本**：`pnpm test:e2e` 默认 base 为 `http://127.0.0.1:4321`，依赖本机 Chrome/Edge；`qa-output/` 自动重建。脚本对示例文章内容与路由有具体断言，改动示例或路由时需同步维护。
 
 ## 隐私与安全
