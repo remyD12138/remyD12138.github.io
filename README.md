@@ -23,7 +23,7 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 - **手写而不是套模板**：没有 UI 框架，样式全部手写。标题用 Space Grotesk，中文回落到系统字体，等宽数字与标签用 JetBrains Mono；字体经 Fontsource 自托管，不请求第三方。
 - **把简历做成可读的档案，而不是一张附件**：职业经历页沿用 Signal Log 的终端仪表风格，用结果读数、时间线和工作台卡片讲清楚做过什么，既有醒目的数据，也保留能说明判断过程的细节；手机上按单列自然阅读。
 - **克制的隐私**：没有追踪脚本、没有广告、没有评论区，不主动加载第三方资源。
-- **为写作服务**：博主不需要写 Markdown——在 Pages CMS 的可视化编辑器里写好保存，剩下的交给 GitHub Actions。
+- **为写作服务**：博主不需要写 Markdown——在 Pages CMS 的可视化编辑器里写好保存，剩下的交给 GitHub Actions；发布之后也能随时回来继续修改。
 
 ## 功能
 
@@ -35,7 +35,7 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 - **图文**：支持封面图与正文插图；示例封面和示意图都是脚本生成的原创图形；全站页头、页脚、个人主页、关于页与文章作者位统一使用新的 R 徽记头像。
 - **关于页**：自我介绍、现在关注、站点说明、联系方式（邮箱留空则不显示）。
 - **个性化**：深 / 浅主题切换并持久化；页头与移动端导航。
-- **写作入口**：Pages CMS 可视化编辑器（见 [docs/WRITING.md](docs/WRITING.md)），站内 `/studio/` 写作台给出了入口与提醒。
+- **写作与二次编辑**：Pages CMS 可视化编辑器负责写作（见 [docs/WRITING.md](docs/WRITING.md)）。站内 `/studio/` 可以新建文章，也列出全部已发布旧文、逐篇直达编辑；每篇文章页顶部同样有「编辑本文」入口，改完保存即更新原网址。
 - **无框架依赖**：客户端 JS 只有主题切换、导航、Canvas 控制台、目录/进度条、复制等少量原生脚本。
 
 ## 技术栈
@@ -152,7 +152,7 @@ tags: [life, notes]
 ## 写作入口
 
 1. **Pages CMS（推荐）**：打开 <https://app.pagescms.org/github/remyD12138/remyd12138.github.io>，用 GitHub 登录（新设备可能需要重新登录；GitHub App 只应访问这一个博客仓库）。在左侧「文章」集合里新建或编辑条目：正文是 `rich-text` 可视化编辑器（`.pages.yml` 设置了 `switcher: false`，不显示源码切换），保存即 commit 到 GitHub；图片通过媒体库上传到 `public/uploads/` 并以 `/uploads/...` 引用。字段、排版、排查详见 [docs/WRITING.md](docs/WRITING.md)。
-2. **站内 `/studio/` 备忘台**：一页写作台，汇总入口链接、三步流程、写作前的三个提醒（保存即公开、图片自动进 `public/uploads/`、网址由创建时间生成）以及写作面板地址。它本身不保存内容，真正的编辑器在 Pages CMS。
+2. **站内 `/studio/` 写作台**：既可以点「新建一篇文章」进入 Pages CMS，也可以在「旧文修订」列表里找到任意一篇已发布文章，点「编辑」直达原条目的表单；旁边的「原文」回博客看线上页面。页面同时保留三步流程、保存前提醒和写作面板入口。它本身不保存内容，真正的编辑器在 Pages CMS。
 3. **本地 Markdown**：直接用任意编辑器改 `src/content/posts/*.md`，`pnpm dev` 预览。适合批量改动或想离开浏览器写作的时候。
 
 ## 部署到 GitHub Pages
@@ -211,7 +211,7 @@ tags: [life, notes]
 - **站点地址**：`astro.config.mjs` 的 `site: 'https://remyd12138.github.io'`（无尾部斜杠）；同时 `trailingSlash: 'always'`、`build.format: 'directory'`。另有 6 处硬编码了同一地址作为 fallback 或 JSON-LD/robots/RSS 的绝对 URL：`src/layouts/BaseLayout.astro`、`src/pages/index.astro`、`src/pages/robots.txt.ts`、`src/pages/rss.xml.ts`、`src/pages/sitemap.xml.ts`、`src/pages/posts/[id].astro`。换域名时只改 `astro.config.mjs` 不够，需要一并搜索替换。
 - **站点文案与资料**：`src/data/site.json`（`name`、`title`、`tagline`、`description`、`intro`、`about`、`github`、`email`、`now`、`siteNote`），由 `src/lib/site.ts` 读取导出；`email` 留空时关于页与页脚不显示邮箱。Pages CMS 的「站点资料」可改其中大部分字段，但 `name` 与 `title` 不在表单里，靠 `settings.content.merge: true` 在保存时保留——若关掉 merge，在 CMS 里保存站点资料会丢掉这两个键。
 - **经历与主页职业预览**：`src/data/career.ts` 是 `/experience/` 与 `/me/` 三张角色卡的唯一内容来源，含 `career`、`impactMetrics`、`roles`、`education`、`skillGroups`。修改经历时同时检查角色 `id`（用于 `/experience/#role-<id>` 锚点）与各角色 `tags` 数量，然后重新构建并推送即可；这部分不在 Pages CMS 的可视化表单里。切勿把简历 PDF、手机号或私人邮箱加入该文件。
-- **Pages CMS**：`.pages.yml`。注意其中的仓库 URL 与 `/studio/` 页面里的入口 URL（`app.pagescms.org/github/remyD12138/remyd12138.github.io`）；GitHub 用户名或仓库名变更时要同步改 `.pages.yml` 顶部注释、`/studio/` 页面以及本文档。
+- **Pages CMS**：`.pages.yml`。站内 `/studio/` 与文章页「编辑本文」共用的工作区、新建和编辑地址集中在 `src/lib/posts.ts` 的 `pagesCmsLinks`、`postEditUrl`（`app.pagescms.org/github/remyD12138/remyd12138.github.io/...`）；GitHub 用户名或仓库名变更时要同步改 `.pages.yml` 顶部注释、这两个导出与本文档。编辑旧文时保存的是同一个源文件，所以文章网址不变。
 - **媒体库**：`media.input: public/uploads`（文件实际存放处）、`media.output: /uploads`（写进内容的公开路径）、`rename: random`（上传即随机文件名）、允许 `jpg / jpeg / png / webp / gif`，`maxsize: 5242880`（5 MB）。换目录时两处要成对修改，并同步迁移已有文件。
 - **Markdown 渲染**：`astro.config.mjs` 中 `markdown.processor` 使用自建 `unified` 配置，注册 `rehype-slug`（标题锚点）与 `rehype-blog`（[src/lib/rehype-blog.mjs](src/lib/rehype-blog.mjs)：表格包 `.table-scroll`、图片懒加载、外链新窗口）。Shiki 主题为 `github-dark-default`。
 - **主题**：默认 `data-theme="dark"`，`localStorage` 键 `remy-theme`，可选 `light`；`BaseLayout.astro` 的首屏内联脚本负责无闪烁恢复，`theme-color` 随之在 `#070A0F`（深）与 `#F3EFE6`（浅）之间切换。

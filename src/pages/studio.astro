@@ -2,8 +2,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Arrow from '../components/Arrow.astro';
 import ArrowUpRight from '../components/ArrowUpRight.astro';
+import {
+  getPublishedPosts,
+  postEditUrl,
+  postUrl,
+  formatDate,
+  pagesCmsLinks,
+} from '../lib/posts';
 
-const studioUrl = 'https://app.pagescms.org/github/remyD12138/remyd12138.github.io';
+const studioUrl = pagesCmsLinks.workspace;
+const posts = await getPublishedPosts();
 const steps = [
   {
     num: '01',
@@ -13,14 +21,14 @@ const steps = [
   },
   {
     num: '02',
-    title: '像写笔记一样写',
-    text: '点“新建文章”，填上标题，在正文区域直接打字、加小标题、加粗或贴图片。封面、标签和摘要都在旁边，想填就填，不填也可以。',
+    title: '新建，或者接着改旧文',
+    text: '点“新建文章”从空白开始；也可以从上面的旧文列表里挑一篇。写正文、改标题、换封面、调摘要或标签，都像改一条备忘录。',
     icon: 'write',
   },
   {
     num: '03',
-    title: '点保存，信号上线',
-    text: '按下 Save 后，内容会自动保存到你的 GitHub 仓库，并触发网站重新部署。一般一到两分钟，就能在首页看到新文章。',
+    title: '点一次 Save，线上同步',
+    text: '新文章会发射上线；旧文改完保存，会更新原来那一页。内容自动提交到 GitHub 并重新部署，一般一到两分钟生效。',
     icon: 'send',
   },
 ];
@@ -35,16 +43,77 @@ const steps = [
       <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span> STUDIO / 写作台</p>
       <h1 class="page-title studio-title">像发一条笔记，<br /><span class="title-outline">把它发到网上。</span></h1>
       <p class="page-lead studio-lead">
-        不需要碰 Markdown，也不用打开代码编辑器。写作面板是一个可视化编辑器：打开、写下、保存，剩下的交给网站。
+        不需要碰 Markdown，也不用打开代码编辑器。新建一篇，或者把已经发布的文章找回来继续改——打开、写下、保存，剩下的交给网站。
       </p>
       <div class="studio-actions">
-        <a class="btn btn-primary btn-lg" href={studioUrl} target="_blank" rel="noopener noreferrer">
-          <span>打开写作面板</span>
+        <a class="btn btn-primary btn-lg" href={pagesCmsLinks.newPost} target="_blank" rel="noopener noreferrer">
+          <span>新建一篇文章</span>
           <ArrowUpRight size={18} />
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#edit-existing">
+          <span>编辑已有文章</span>
+          <span aria-hidden="true">↓</span>
         </a>
         <span class="studio-hint">首次打开需用 GitHub 登录，并授权 Pages CMS 访问这个博客仓库</span>
       </div>
     </header>
+
+    <section class="studio-desk" id="edit-existing" aria-labelledby="edit-existing-heading">
+      <div class="studio-desk-head">
+        <div class="studio-desk-intro">
+          <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span> REVISE / 旧文修订</p>
+          <h2 id="edit-existing-heading">写过的文章，<span class="title-outline">随时接着改。</span></h2>
+          <p>
+            已经发布的文章都可以二次编辑。从下面打开任意一篇，改完按下 Save，线上页面会自动更新；没动的字段和原来的网址都会保留。
+          </p>
+        </div>
+        <p class="studio-desk-count" aria-label={`${posts.length} 篇已发布文章，都可以编辑`}>
+          <strong>{String(posts.length).padStart(2, '0')}</strong>
+          <span>篇已发布<br />均可编辑</span>
+        </p>
+      </div>
+
+      <ol class="studio-desk-list" aria-label="已发布文章：选择一篇继续编辑">
+        {
+          posts.map((post, index) => (
+            <li class="desk-entry">
+              <a
+                class="desk-edit"
+                href={postEditUrl(post)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="desk-ser" aria-hidden="true">{String(posts.length - index).padStart(2, '0')}</span>
+                <span class="desk-copy">
+                  <span class="desk-meta">
+                    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, 'numeric')}</time>
+                    <span class="desk-state"><span class="signal-dot" aria-hidden="true"></span>已发布</span>
+                  </span>
+                  <span class="desk-title">{post.data.title}</span>
+                </span>
+                <span class="desk-action" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+                  </svg>
+                  <span>编辑</span>
+                </span>
+                <span class="sr-only">（在新标签页打开 Pages CMS）</span>
+              </a>
+              <a class="desk-original" href={postUrl(post)} aria-label={`原文：${post.data.title}`}>
+                <span>原文</span>
+                <ArrowUpRight size={13} />
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="studio-desk-note">
+        <span class="signal-dot" aria-hidden="true"></span>
+        <span>只改一个错字，或者整段重写都可以。改旧文不会改变网址；改完记得 Save。未保存的修改不会上线，只暂存在当前浏览器里。</span>
+      </p>
+    </section>
 
     <section aria-labelledby="steps-heading">
       <div class="studio-section-head">
@@ -106,8 +175,8 @@ const steps = [
           <li>
             <span class="note-mark">03</span>
             <div>
-              <h3>改标题，不会弄丢链接。</h3>
-              <p>新文章的网址由创建时间生成，之后改标题也不会改变地址。文章按发布日期排序，最新的会出现在首页。</p>
+              <h3>旧文可以反复改，链接不变。</h3>
+              <p>新文章和旧文的网址都由文件名决定，改标题不会改变地址。改完旧文保存，线上内容会更新，但原来的链接仍然有效。</p>
             </div>
           </li>
         </ul>

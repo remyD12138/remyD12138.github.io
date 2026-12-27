@@ -449,6 +449,94 @@ try {
     else pass('/about/: profile card uses the R avatar');
     await page.close();
   }
+
+  // Secondary editing: the studio list, destination URLs and the entry point on each article.
+  console.log('\nSecondary editing');
+  {
+    const cmsEntry = (id) => `https://app.pagescms.org/github/remyD12138/remyd12138.github.io/main/collection/posts/entry/src/content/posts/${id}.md`;
+    const { page, bucket } = await open(desktop, '/studio/');
+    const desk = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('.studio-desk-list .desk-entry')];
+      return {
+        heading: document.querySelector('#edit-existing-heading')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+        count: Number(document.querySelector('.studio-desk-count strong')?.textContent.trim()),
+        newHref: document.querySelector('.studio-actions .btn-primary')?.getAttribute('href') ?? '',
+        moreHref: document.querySelector('.studio-actions .btn-ghost')?.getAttribute('href') ?? '',
+        rows: rows.map((row) => {
+          const edit = row.querySelector('.desk-edit');
+          const original = row.querySelector('.desk-original');
+          return {
+            editHref: edit?.getAttribute('href') ?? '',
+            editTarget: edit?.getAttribute('target') ?? '',
+            editRel: edit?.getAttribute('rel') ?? '',
+            editAria: edit?.getAttribute('aria-label') ?? '',
+            editText: edit?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+            originalHref: original?.getAttribute('href') ?? '',
+            originalAria: original?.getAttribute('aria-label') ?? '',
+            originalTarget: original?.getAttribute('target') ?? '',
+            title: row.querySelector('.desk-title')?.textContent.trim() ?? '',
+            status: row.querySelector('.desk-state')?.textContent.trim() ?? '',
+            date: row.querySelector('time')?.getAttribute('datetime') ?? '',
+          };
+        }),
+      };
+    });
+    result.interactions.secondaryEditing = desk;
+    const editPattern = /^https:\/\/app\.pagescms\.org\/github\/remyD12138\/remyd12138\.github\.io\/main\/collection\/posts\/entry\/src\/content\/posts\/([^/]+)\.md$/;
+    const rowIsValid = (row) => {
+      const id = editPattern.exec(row.editHref)?.[1];
+      return Boolean(id) &&
+        row.originalHref === `/posts/${id}/` &&
+        row.editTarget === '_blank' &&
+        row.editRel === 'noopener noreferrer' &&
+        row.title.length > 0 &&
+        row.date.length > 0 &&
+        row.status === '已发布' &&
+        row.editAria === '' &&
+        row.editText.includes(row.title) &&
+        row.editText.includes('Pages CMS') &&
+        row.originalAria.includes('原文') &&
+        row.originalAria.includes(row.title) &&
+        row.originalTarget === '';
+    };
+    if (!desk.heading.includes('随时接着改') || desk.moreHref !== '#edit-existing') fail(`/studio/: secondary editing section or jump link missing (${JSON.stringify({ heading: desk.heading, moreHref: desk.moreHref })})`);
+    else pass('/studio/: secondary editing section exists and hero jump link points to it');
+    if (desk.newHref !== 'https://app.pagescms.org/github/remyD12138/remyd12138.github.io/main/collection/posts/new') fail(`/studio/: new-post destination unexpected (${desk.newHref})`);
+    else pass('/studio/: new-post CTA still targets a new Pages CMS entry');
+    if (desk.rows.length < 6 || desk.count !== desk.rows.length) fail(`/studio/: secondary edit count mismatch (label ${desk.count}, rows ${desk.rows.length})`);
+    else pass(`/studio/: ${desk.rows.length} published posts listed, count matches`);
+    if (!desk.rows.every(rowIsValid)) fail(`/studio/: invalid secondary edit rows (${JSON.stringify(desk.rows.filter((row) => !rowIsValid(row)))})`);
+    else pass('/studio/: every published post links to its Pages CMS edit entry and its local original');
+    if (desk.rows[0]?.editHref !== cmsEntry('2026-12-27-cross-org-data-review') || !desk.rows[0]?.title.includes('数据库')) fail(`/studio/: newest article is not the first editable row (${JSON.stringify(desk.rows[0])})`);
+    else pass('/studio/: newest cross-org article is the first editable row');
+    if (bucket.length) fail(`/studio/ secondary edit check: ${bucket.join(' | ')}`);
+    await page.locator('#edit-existing').evaluate((element) => element.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(250);
+    await shot(page, 'desktop-studio-desk.png', false);
+    await page.close();
+
+    const { page: articlePage, bucket: articleBucket } = await open(desktop, '/posts/2026-12-27-cross-org-data-review/');
+    const editLink = await articlePage.evaluate(() => {
+      const link = document.querySelector('.article-edit-link');
+      const rect = link?.getBoundingClientRect();
+      return {
+        href: link?.getAttribute('href') ?? '',
+        target: link?.getAttribute('target') ?? '',
+        rel: link?.getAttribute('rel') ?? '',
+        text: link?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+        aria: link?.getAttribute('aria-label') ?? '',
+        title: link?.getAttribute('title') ?? '',
+        svgHidden: link?.querySelector('svg')?.getAttribute('aria-hidden') ?? '',
+        width: Math.round(rect?.width ?? 0),
+        height: Math.round(rect?.height ?? 0),
+      };
+    });
+    result.interactions.articleEditLink = editLink;
+    if (editLink.href !== cmsEntry('2026-12-27-cross-org-data-review') || editLink.target !== '_blank' || editLink.rel !== 'noopener noreferrer' || !editLink.text.includes('编辑本文') || !editLink.aria.startsWith('编辑本文：') || !editLink.aria.includes('Pages CMS') || !editLink.title.includes('GitHub') || editLink.svgHidden !== 'true' || editLink.width < 24 || editLink.height < 24) fail(`/posts/…/: article edit link incomplete (${JSON.stringify(editLink)})`);
+    else pass('/posts/…/: article header exposes a safe, labelled edit link to the same Pages CMS entry');
+    if (articleBucket.length) fail(`/posts/…/ edit-link check: ${articleBucket.join(' | ')}`);
+    await articlePage.close();
+  }
   await desktop.close();
 
   // ───────────── mobile pass ─────────────
@@ -497,6 +585,49 @@ try {
     if (serious.length) fail(`mobile axe ${route}: ${serious.map((v) => `${v.id}(${v.nodes.length})`).join(', ')}`);
     else if (audit.violations.length) console.log(`  · mobile axe ${route}: only non-serious ${audit.violations.map((v) => v.id).join(', ')}`);
     else pass(`mobile axe clean · ${route}`);
+    await page.close();
+  }
+
+  // The edit entry points remain reachable and comfortably tappable at 390px.
+  console.log('\nMobile secondary editing');
+  {
+    const { page, bucket } = await open(mobile, '/studio/');
+    const controls = await page.evaluate(() => {
+      const measure = (element, kind) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          kind,
+          label: element.getAttribute('aria-label') || element.textContent.replace(/\s+/g, ' ').trim().slice(0, 32),
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+          right: Math.round(rect.right),
+        };
+      };
+      const desk = document.querySelector('.studio-desk');
+      const deskRect = desk?.getBoundingClientRect();
+      return {
+        viewport: innerWidth,
+        buttons: [...document.querySelectorAll('.studio-actions .btn')].map((element) => measure(element, 'hero-button')),
+        rows: [...document.querySelectorAll('.desk-entry')].flatMap((row) => [
+          measure(row.querySelector('.desk-edit'), 'edit-entry'),
+          measure(row.querySelector('.desk-original'), 'original-link'),
+        ]),
+        deskWidth: Math.round(deskRect?.width ?? 0),
+        deskScrollWidth: desk?.scrollWidth ?? 0,
+      };
+    });
+    result.interactions.mobileSecondaryEditing = controls;
+    const tooSmall = controls.rows.filter((control) => control.width < 24 || control.height < 24 || control.right > controls.viewport + 1);
+    const buttonsSized = controls.buttons.every((button) => button.width >= 260 && button.height >= 44 && button.right <= controls.viewport + 1);
+    if (!buttonsSized) fail(`mobile /studio/: new/edit hero buttons are not full-width comfortable targets (${JSON.stringify(controls.buttons)})`);
+    else pass(`mobile /studio/: both hero actions are ${controls.buttons[0]?.width}px wide, ${controls.buttons[0]?.height}px tall`);
+    if (tooSmall.length) fail(`mobile /studio/: small or clipped edit links (${JSON.stringify(tooSmall)})`);
+    else pass(`mobile /studio/: ${controls.rows.length} edit/original targets are ≥24px and inside the viewport`);
+    if (controls.rows.reduce((sum, item) => sum + (item.kind === 'edit-entry' ? 1 : 0), 0) < 6) fail('mobile /studio/: fewer than 6 editable rows');
+    if (bucket.length) fail(`mobile /studio/ secondary edit check: ${bucket.join(' | ')}`);
+    await page.locator('#edit-existing').evaluate((element) => element.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(250);
+    await shot(page, 'mobile-studio-desk.png', false);
     await page.close();
   }
 

@@ -22,6 +22,19 @@ export function postUrl(post: Post): string {
   return `/posts/${post.id.split('/').map(encodeURIComponent).join('/')}/`;
 }
 
+/** Pages CMS hosted workspace for this repository. Entry links mirror its own route format. */
+const pagesCmsRoot = 'https://app.pagescms.org/github/remyD12138/remyd12138.github.io';
+export const pagesCmsLinks = {
+  workspace: pagesCmsRoot,
+  newPost: `${pagesCmsRoot}/main/collection/posts/new`,
+} as const;
+
+export function postEditUrl(post: Post): string {
+  const sourcePath = `src/content/posts/${post.id}.md`;
+  const splat = sourcePath.split('/').map(encodeURIComponent).join('/');
+  return `${pagesCmsRoot}/main/collection/posts/entry/${splat}`;
+}
+
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Asia/Shanghai',
   year: 'numeric',

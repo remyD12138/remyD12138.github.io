@@ -10,7 +10,7 @@ Pages CMS 会把你在可视化编辑器里写的内容存成 Markdown 文件，
 
 ## 1. 打开写作面板
 
-1. 浏览器打开 <https://app.pagescms.org/github/remyD12138/remyd12138.github.io>（也可以在博客点顶栏「写文章」进 `/studio/`，再点「打开写作面板」）。
+1. 浏览器打开 <https://app.pagescms.org/github/remyD12138/remyd12138.github.io>。也可以从博客进入：点顶栏「写文章」到 `/studio/`，新建用「新建一篇文章」，修改旧文则从下面的「旧文修订」列表点「编辑」；或者直接打开任意文章，点文章顶部的「编辑本文」。
 2. 用 GitHub 账号登录。按提示授权 Pages CMS，并安装 Pages CMS 的 GitHub App——只勾选这个博客仓库即可，不需要给所有仓库的权限。你得对这个仓库有写权限。
 3. 回到 app.pagescms.org 后选中仓库 `remyD12138/remyd12138.github.io`。之后打开上面的链接应该能直接进来。
 4. 左侧是内容集合：**文章**（每次新建生成一个 `.md` 文件）和**站点资料**（改简介、关于页等，见第 7 节）。顶部的分支保持 `main`。
@@ -76,6 +76,18 @@ Pages CMS 会把你在可视化编辑器里写的内容存成 Markdown 文件，
 1. 点 **Save**，Pages CMS 直接向 GitHub 仓库提交一次 commit，提交信息大致是 `Create src/content/posts/2026-12-27103000.md (via Pages CMS)` 或 `Update ...`。你不需要开 PR，也不需要自己合并。
 2. 推送到 `main` 的提交触发 GitHub Actions（仓库里的 `.github/workflows/deploy.yml` 已就绪，Pages 的 Source 已设为 GitHub Actions）：先构建，再部署到 GitHub Pages。连续保存时，正在进行的部署会先完成，后续运行依次排队。
 3. 工作流跑完后（通常一两分钟），新文章出现在首页「最新信号」、归档、对应标签频道、RSS 和 sitemap 里。如果改的是旧文章，刷新线上页面即可看到。
+
+### 二次编辑已经发布的文章
+
+发出去之后发现错字、想换标题、重写一段、补一张图或换摘要，都可以直接回来改，不需要删掉重发：
+
+1. **从文章页进入**：打开任意一篇已发布文章，点文章顶部的「编辑本文」。它会在新标签页打开 Pages CMS 里这篇文章的编辑表单。
+2. **从写作台进入**：打开 `/studio/`，在「旧文修订」列表里找到那一篇，点那一行的「编辑」；想先看看现在线上是什么样，点同一行右边的「原文」。
+3. 两个入口都需要浏览器里已有登录且对该仓库有写权限的 GitHub 会话；在新设备上会先跳到 Pages CMS 的登录页，登录后按原路打开那篇文章。编辑旧文无需重新上传封面、重新建文件或改网址。
+4. 改完点 **Save**。Pages CMS 会更新原来的 `src/content/posts/<文件名>.md`，触发 GitHub Actions 重新部署；标题、正文、摘要或封面都可以改，网址只由文件名决定，所以不会变。保存前仍请留意本节前面关于未保存草稿与整份字段提交的提醒。
+5. 从本地旧副本继续改之前，先在仓库里运行 `git pull`；否则本地的旧内容可能覆盖掉网页上刚保存的版本。
+
+> 入口实现说明：文章页和 `/studio/` 里的编辑链接使用 Pages CMS 官方条目路由（`/github/remyD12138/remyd12138.github.io/main/collection/posts/entry/src/content/posts/<文件名>.md`），未登录时会重定向到登录页并保留目标；旧文列表、文章页入口、响应式与无障碍均已自动化验证。实际在 Pages CMS 里点 Save 依赖你浏览器中的 GitHub 登录会话，第一次修改请你在页面上点一次保存确认。
 
 > 简历、职业经历与个人主页上的角色卡不在 Pages CMS 的表单里：它们来自仓库的 `src/data/career.ts`。要更新经历内容，请让维护者修改这个文件并推送；公开版本不放置简历 PDF 原件、手机号或私人邮箱。
 
