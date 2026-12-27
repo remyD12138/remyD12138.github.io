@@ -6,7 +6,7 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 
 它不想做成档案馆或作品集。这里更在意的是一篇文章读起来有没有「人在说话」：手写的中文排版、像收音机刻度一样的日期与编号、一张会呼吸的信号控制台，以及一点点深夜电台的气质。
 
-> **当前状态**：站点已上线 **<https://remyd12138.github.io/>**，源码位于公开仓库 [`remyD12138/remyD12138.github.io`](https://github.com/remyD12138/remyD12138.github.io)，`main` 每次推送都会由 [deploy.yml](.github/workflows/deploy.yml) 自动构建并发布。**在线写作还差一次博主本人授权**：请打开 [Pages CMS 写作面板](https://app.pagescms.org/github/remyD12138/remyd12138.github.io)，用 GitHub 登录并让 Pages CMS 的 GitHub App 只访问这个仓库（见[写作入口](#写作入口)）。授权前线上博客正常可读，授权后即可可视化写作。
+> **当前状态**：站点已上线 **<https://remyd12138.github.io/>**，源码位于公开仓库 [`remyD12138/remyD12138.github.io`](https://github.com/remyD12138/remyD12138.github.io)，`main` 每次推送都会由 [deploy.yml](.github/workflows/deploy.yml) 自动构建并发布。博主已完成 [Pages CMS 写作面板](https://app.pagescms.org/github/remyD12138/remyD12138.github.io) 的 GitHub 授权，写作面板已能正常打开。**还差一次真实保存验证**：请在面板里新建并保存一篇短文，确认「保存 → GitHub 自动提交 → Actions 构建 → 线上可见」全链路（见[写作入口](#写作入口)）。
 
 ![Remy 线上首页，桌面端完整长截图](docs/demo/live-home.png)
 
@@ -43,7 +43,7 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 | 图形资源 | `sharp` + `scripts/generate-assets.mjs` 程序化生成 SVG 并渲染为 PNG |
 | 质量保障 | Playwright + axe-core（`scripts/qa.mjs`，桌面 / 移动 / 多宽度 / 无障碍 / 主题 / 交互） |
 | 包管理 | pnpm 11.28.5（`packageManager` 字段），Node.js `>=22.23.4` |
-| 写作与发布 | Pages CMS（GitHub App，可视化富文本，待博主授权）+ GitHub Actions + GitHub Pages（已上线） |
+| 写作与发布 | Pages CMS（GitHub App，可视化富文本，已授权）+ GitHub Actions + GitHub Pages（已上线） |
 
 ## 快速开始
 
@@ -139,7 +139,7 @@ tags: [life, notes]
 
 ## 写作入口
 
-1. **Pages CMS（推荐）**：打开 <https://app.pagescms.org/github/remyD12138/remyd12138.github.io>，用 GitHub 登录并按提示授权 Pages CMS 的 GitHub App 访问这个仓库（只选这一个仓库即可，首次需要博主本人操作）。之后在左侧「文章」集合里新建或编辑条目：正文是 `rich-text` 可视化编辑器（`.pages.yml` 设置了 `switcher: false`，不显示源码切换），保存即 commit 到 GitHub；图片通过媒体库上传到 `public/uploads/` 并以 `/uploads/...` 引用。字段、排版、排查详见 [docs/WRITING.md](docs/WRITING.md)。
+1. **Pages CMS（推荐）**：打开 <https://app.pagescms.org/github/remyD12138/remyd12138.github.io>，用 GitHub 登录（新设备可能需要重新登录；GitHub App 只应访问这一个博客仓库）。在左侧「文章」集合里新建或编辑条目：正文是 `rich-text` 可视化编辑器（`.pages.yml` 设置了 `switcher: false`，不显示源码切换），保存即 commit 到 GitHub；图片通过媒体库上传到 `public/uploads/` 并以 `/uploads/...` 引用。字段、排版、排查详见 [docs/WRITING.md](docs/WRITING.md)。
 2. **站内 `/studio/` 备忘台**：一页写作台，汇总入口链接、三步流程、写作前的三个提醒（保存即公开、图片自动进 `public/uploads/`、网址由创建时间生成）以及写作面板地址。它本身不保存内容，真正的编辑器在 Pages CMS。
 3. **本地 Markdown**：直接用任意编辑器改 `src/content/posts/*.md`，`pnpm dev` 预览。适合批量改动或想离开浏览器写作的时候。
 
@@ -177,7 +177,8 @@ tags: [life, notes]
 - [x] 推送内容包含 `.github/workflows/deploy.yml` 与 `pnpm-lock.yaml`；仓库为公开，Pages Source 为 GitHub Actions，工作流最小权限正确。
 - [x] 工作流 build 与 deploy 成功，线上页面、静态资源、RSS、sitemap 与 404 行为已验证。
 - [x] 公开历史中没有提交根目录的私人简历 PDF、密钥或 `.env`（见下节）。
-- [ ] 博主本人登录 Pages CMS 并授权 GitHub App 访问此仓库，然后用一篇真实或测试文章验证「保存 → Actions → 上线」。
+- [x] 博主登录 Pages CMS 并授权 GitHub App 访问此仓库；修复 `.pages.yml` 的 `view.sort` 结构后，写作面板已能正常打开。
+- [ ] 在 Pages CMS 用一篇真实或测试文章验证「保存 → GitHub 自动提交 → Actions → 线上可见」。
 
 ## 配置要点
 
