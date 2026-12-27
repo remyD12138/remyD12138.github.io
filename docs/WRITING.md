@@ -5,6 +5,8 @@
 Pages CMS 会把你在可视化编辑器里写的内容存成 Markdown 文件，这一步由系统完成，你不需要碰语法。下面是从「有个念头」到「它在网站上出现」的完整走法。文中配置都以仓库里的 [.pages.yml](../.pages.yml)、[src/content.config.ts](../src/content.config.ts) 和 [src/lib/posts.ts](../src/lib/posts.ts) 为准；如果以后这些文件改了，以文件为准。
 
 > 开始之前：博客已上线 <https://remyd12138.github.io/>，仓库也在 GitHub 上，博主已完成 Pages CMS 的 GitHub 授权并可正常打开写作面板。在另一台设备或浏览器上第一次打开时，仍可能需要用 GitHub 登录；如果以后撤销了授权，重新授权 Pages CMS 的 GitHub App 访问这个博客仓库即可。下面的「保存 → 自动上线」以面板已能正常打开为前提。
+>
+> 验证说明（2026-12-27）：`.pages.yml` 已通过 Pages CMS 官方 3.9.0 的 schema 校验；自动构建部署链路也已用一篇同格式的临时文章实测通过（写入后首页、文章页、RSS 可见，删除后文章页 `404`，线上恢复 5 篇示例文章）。记录见 [README 的发布验证记录](../README.md#发布验证记录)。实际在面板里点击 **Save** 需要你浏览器中已登录的 GitHub 会话，这一步请你亲自完成第一次保存。
 
 ## 1. 打开写作面板
 

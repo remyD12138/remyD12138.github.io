@@ -6,7 +6,7 @@ Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：
 
 它不想做成档案馆或作品集。这里更在意的是一篇文章读起来有没有「人在说话」：手写的中文排版、像收音机刻度一样的日期与编号、一张会呼吸的信号控制台，以及一点点深夜电台的气质。
 
-> **当前状态**：站点已上线 **<https://remyd12138.github.io/>**，源码位于公开仓库 [`remyD12138/remyD12138.github.io`](https://github.com/remyD12138/remyD12138.github.io)，`main` 每次推送都会由 [deploy.yml](.github/workflows/deploy.yml) 自动构建并发布。博主已完成 [Pages CMS 写作面板](https://app.pagescms.org/github/remyD12138/remyD12138.github.io) 的 GitHub 授权，写作面板已能正常打开。**还差一次真实保存验证**：请在面板里新建并保存一篇短文，确认「保存 → GitHub 自动提交 → Actions 构建 → 线上可见」全链路（见[写作入口](#写作入口)）。
+> **当前状态**：站点已上线 **<https://remyd12138.github.io/>**，源码位于公开仓库 [`remyD12138/remyD12138.github.io`](https://github.com/remyD12138/remyD12138.github.io)，`main` 每次推送都会由 [deploy.yml](.github/workflows/deploy.yml) 自动构建并发布。博主已完成 [Pages CMS 写作面板](https://app.pagescms.org/github/remyD12138/remyD12138.github.io) 的 GitHub 授权，写作面板已能正常打开。**自动发布链路已实测通过**：临时文章从 GitHub 提交触发 Actions 构建部署后可在首页、文章页和 RSS 中看到；验证后测试文章已删除并重新部署（见[发布验证记录](#发布验证记录)）。
 
 ![Remy 线上首页，桌面端完整长截图](docs/demo/live-home.png)
 
@@ -178,7 +178,21 @@ tags: [life, notes]
 - [x] 工作流 build 与 deploy 成功，线上页面、静态资源、RSS、sitemap 与 404 行为已验证。
 - [x] 公开历史中没有提交根目录的私人简历 PDF、密钥或 `.env`（见下节）。
 - [x] 博主登录 Pages CMS 并授权 GitHub App 访问此仓库；修复 `.pages.yml` 的 `view.sort` 结构后，写作面板已能正常打开。
-- [ ] 在 Pages CMS 用一篇真实或测试文章验证「保存 → GitHub 自动提交 → Actions → 线上可见」。
+- [x] 用一篇 Pages CMS 同格式的临时文章验证「GitHub 提交 → Actions 构建部署 → 线上可见 → 删除后下线」；测试文章与删除记录保留在 Git 历史，不影响线上内容。
+- [ ] 界面级确认：在已登录博主 GitHub 会话的浏览器里打开 Pages CMS，实际点击一次 **Save**（GitHub OAuth 登录需要博主本人的现有会话，自动化环境未持有该会话，因此这一步没有代为点击）。
+
+### 发布验证记录
+
+验证时间：2026-12-27（Asia/Shanghai），目标是公开仓库的 `main` 分支。
+
+| 阶段 | 操作 | 证据 |
+| --- | --- | --- |
+| 写入 | 通过 GitHub Contents API 创建 `src/content/posts/2026-12-27180224.md`，标题「发布链路测试」，包含 `.pages.yml` 定义的 `title / description / date / tags / body` 字段 | commit `84191a8`；工作流 [run 52091987718](https://github.com/remyD12138/remyD12138.github.io/actions/runs/52091987718) 的 build 与 deploy 均 `success` |
+| 线上确认 | 构建完成后访问文章页、首页和 RSS；文章页返回 `200` 且包含标题与正文，首页与 RSS 均包含这篇新文章 | <https://remyd12138.github.io/posts/2026-12-27180224/>（测试期间在线，现已按计划下线） |
+| 清理 | 通过 GitHub Contents API 删除临时文章 | commit `4e4b124`；工作流 [run 52092182953](https://github.com/remyD12138/remyD12138.github.io/actions/runs/52092182953) 的 build 与 deploy 均 `success` |
+| 清理后确认 | 文章页返回 `404`，首页与 RSS 不再包含测试文章；远端文章目录恢复为原来的 5 篇示例文章 | 首页与 RSS `200`，线上无残留临时内容 |
+
+**验证边界**：测试文章的内容按 Pages CMS 的字段格式写入，并已用 Pages CMS 官方 3.9.0 schema 验证 `.pages.yml`；实际在 Pages CMS 网页里点击 **Save** 的界面级步骤没有由自动化代替执行，因为它依赖博主浏览器里已登录的 GitHub 会话。
 
 ## 配置要点
 
