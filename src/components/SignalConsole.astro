@@ -1,0 +1,274 @@
+---
+interface Props {
+  postCount: number;
+  tagCount: number;
+  latestTitle: string;
+  latestDate: string;
+  latestUrl?: string;
+}
+const { postCount, tagCount, latestTitle, latestDate, latestUrl } = Astro.props;
+const pad = (value: number) => String(value).padStart(2, '0');
+---
+<aside class="console-wrap" aria-label="站点信号概览">
+  <div class="console" data-console>
+    <div class="console-top">
+      <span class="console-path"><span class="console-prompt">&gt;_</span> signal://remy/live</span>
+      <span class="console-live"><i aria-hidden="true"></i> LIVE</span>
+    </div>
+
+    <div class="console-screen">
+      <div class="console-screen-head" aria-hidden="true">
+        <span>CH · {pad(postCount)}</span>
+        <span>f = CURIOSITY</span>
+      </div>
+      <svg class="console-wave-fallback" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="wave-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#C8FF4D" stop-opacity=".22"></stop>
+            <stop offset="1" stop-color="#C8FF4D" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        <path
+          d="M0 118 C 36 82, 62 146, 96 112 S 150 54, 198 110 S 266 156, 314 108 S 378 64, 430 116 S 504 148, 544 102 S 584 92, 600 112 L 600 220 L 0 220 Z"
+          fill="url(#wave-fill)"></path>
+        <path
+          d="M0 118 C 36 82, 62 146, 96 112 S 150 54, 198 110 S 266 156, 314 108 S 378 64, 430 116 S 504 148, 544 102 S 584 92, 600 112"
+          fill="none"
+          stroke="#C8FF4D"
+          stroke-width="2"></path>
+        <path
+          d="M0 134 C 50 118, 84 140, 136 128 S 230 92, 286 128 S 394 158, 452 126 S 560 108, 600 124"
+          fill="none"
+          stroke="#5CE1E6"
+          stroke-width="1.2"
+          stroke-opacity=".55"></path>
+      </svg>
+      <canvas class="console-canvas" data-signal-canvas aria-hidden="true"></canvas>
+      <div class="console-scan" aria-hidden="true"></div>
+      <div class="console-axis" aria-hidden="true">
+        <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+      </div>
+    </div>
+
+    <div class="console-stats">
+      <div class="console-stat">
+        <span class="console-stat-label">TRANSMISSIONS</span>
+        <span class="console-stat-value">{pad(postCount)}<small>篇</small></span>
+      </div>
+      <div class="console-stat">
+        <span class="console-stat-label">CHANNELS</span>
+        <span class="console-stat-value">{pad(tagCount)}<small>个</small></span>
+      </div>
+      <div class="console-stat console-stat-wide">
+        <span class="console-stat-label">LAST PING</span>
+        <span class="console-stat-value console-stat-date">{latestDate}</span>
+      </div>
+    </div>
+
+    <div class="console-feed">
+      <span class="console-feed-label">LATEST</span>
+      <p class="console-feed-title">{latestTitle}</p>
+      {
+        latestUrl && (
+          <a class="console-feed-link" href={latestUrl} aria-label={`阅读最新文章：${latestTitle}`}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h15"></path><path d="M13 6l6 6-6 6"></path>
+            </svg>
+          </a>
+        )
+      }
+    </div>
+
+    <span class="console-corner console-corner-tl" aria-hidden="true"></span>
+    <span class="console-corner console-corner-tr" aria-hidden="true"></span>
+    <span class="console-corner console-corner-bl" aria-hidden="true"></span>
+    <span class="console-corner console-corner-br" aria-hidden="true"></span>
+  </div>
+
+  <div class="console-badge" aria-hidden="true">
+    <span class="console-badge-bars"><i></i><i></i><i></i><i></i></span>
+    <span>EST. 2026</span>
+  </div>
+</aside>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-console]').forEach((consoleEl, consoleIndex) => {
+    const canvas = consoleEl.querySelector<HTMLCanvasElement>('[data-signal-canvas]');
+    const screen = consoleEl.querySelector<HTMLElement>('.console-screen');
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !screen || !ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let visible = true;
+    let raf = 0;
+    let startedAt = 0;
+    const started = performance.now();
+
+    const resize = () => {
+      const rect = screen.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const traceWave = (
+      centerY: number,
+      amplitude: number,
+      time: number,
+      phase: number,
+      speed: number,
+    ) => {
+      ctx.beginPath();
+      const step = Math.max(2, width / 260);
+      for (let x = -step; x <= width + step; x += step) {
+        const progress = Math.min(Math.max(x / width, 0), 1);
+        const envelope = 0.24 + 0.76 * Math.pow(Math.sin(Math.PI * progress), 0.6);
+        const wave =
+          Math.sin(x * 0.022 + time * speed + phase) * 0.56 +
+          Math.sin(x * 0.051 - time * speed * 0.72 + phase * 1.7) * 0.25 +
+          Math.sin(x * 0.011 + time * 0.5 + phase * 0.6) * 0.22;
+        const y = centerY + wave * amplitude * envelope;
+        if (x === -step) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+    };
+
+    const paint = (now: number) => {
+      if (width === 0) resize();
+      if (width === 0) return;
+
+      ctx.clearRect(0, 0, width, height);
+      const time = reduceMotion ? 2.1 : (now - started) / 1000 + consoleIndex * 1.7;
+      const centerY = height * 0.48;
+      const amplitude = height * 0.31;
+
+      // faint center line
+      ctx.save();
+      ctx.strokeStyle = 'rgba(244, 241, 234, 0.10)';
+      ctx.setLineDash([2, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, centerY);
+      ctx.lineTo(width, centerY);
+      ctx.stroke();
+      ctx.restore();
+
+      // secondary cyan wave
+      ctx.save();
+      traceWave(centerY, amplitude * 0.92, time, 2.2, 0.72);
+      ctx.strokeStyle = 'rgba(92, 225, 230, 0.42)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      // filled area under the main wave
+      ctx.save();
+      traceWave(centerY, amplitude, time, 0, 1.05);
+      ctx.lineTo(width + 4, height);
+      ctx.lineTo(-4, height);
+      ctx.closePath();
+      const fill = ctx.createLinearGradient(0, centerY - amplitude, 0, height);
+      fill.addColorStop(0, 'rgba(200, 255, 77, 0.20)');
+      fill.addColorStop(0.65, 'rgba(200, 255, 77, 0.035)');
+      fill.addColorStop(1, 'rgba(200, 255, 77, 0)');
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.restore();
+
+      // main lime signal
+      ctx.save();
+      traceWave(centerY, amplitude, time, 0, 1.05);
+      ctx.strokeStyle = '#C8FF4D';
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(200, 255, 77, 0.6)';
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+      ctx.restore();
+
+      // one travelling ping dot on the wave
+      const pingX = width * (0.22 + 0.56 * (0.5 + 0.5 * Math.sin(time * 0.35)));
+      const progress = Math.min(Math.max(pingX / width, 0), 1);
+      const envelope = 0.24 + 0.76 * Math.pow(Math.sin(Math.PI * progress), 0.6);
+      const wave =
+        Math.sin(pingX * 0.022 + time * 1.05) * 0.56 +
+        Math.sin(pingX * 0.051 - time * 0.756) * 0.25 +
+        Math.sin(pingX * 0.011 + time * 0.5) * 0.22;
+      const pingY = centerY + wave * amplitude * envelope;
+
+      ctx.save();
+      ctx.fillStyle = '#F4F1EA';
+      ctx.beginPath();
+      ctx.arc(pingX, pingY, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(200, 255, 77, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(pingX, pingY, 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      consoleEl.classList.add('is-live');
+    };
+
+    const loop = (now: number) => {
+      if (!visible) {
+        raf = 0;
+        return;
+      }
+      paint(now);
+      raf = requestAnimationFrame(loop);
+    };
+
+    const startLoop = () => {
+      if (reduceMotion || raf) return;
+      raf = requestAnimationFrame((now) => {
+        if (!startedAt) startedAt = now;
+        loop(now);
+      });
+    };
+
+    const stopLoop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    let resizeTimer = 0;
+    const handleResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resize();
+        if (reduceMotion) paint(performance.now());
+      }, 120);
+    };
+
+    resize();
+    if (reduceMotion) {
+      paint(performance.now());
+      window.addEventListener('resize', handleResize);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        if (visible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(consoleEl);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && visible) startLoop();
+    });
+    window.addEventListener('resize', handleResize);
+  });
+</script>

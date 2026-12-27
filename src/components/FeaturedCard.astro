@@ -1,0 +1,45 @@
+---
+import CoverImage from './CoverImage.astro';
+import Arrow from './Arrow.astro';
+import { type Post, postUrl, formatDate, excerpt, readingTime } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { title, date, tags } = post.data;
+const href = postUrl(post);
+const summary = excerpt(post, 180);
+const minutes = readingTime(post.body ?? '');
+---
+<article class="featured-card">
+  <a class="featured-cover" href={href} tabindex="-1" aria-hidden="true">
+    <CoverImage post={post} eager />
+    <span class="featured-badge"><i></i> NEW SIGNAL / 最新发射</span>
+    <span class="featured-cover-arrow">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 17L17 7"></path><path d="M8 7h9v9"></path>
+      </svg>
+    </span>
+  </a>
+  <div class="featured-body">
+    <div class="post-meta">
+      <span class="meta-highlight">FEATURED / 置顶</span>
+      <span class="meta-dot" aria-hidden="true"></span>
+      <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      <span class="meta-dot" aria-hidden="true"></span>
+      <span>约 {minutes} 分钟阅读</span>
+    </div>
+    <h3 class="featured-title"><a href={href}>{title}</a></h3>
+    <p class="featured-excerpt">{summary}</p>
+    <div class="featured-footer">
+      <div class="tag-list">
+        {tags.slice(0, 4).map((tag) => <span class="tag">#{tag}</span>)}
+      </div>
+      <a class="read-link" href={href} aria-label={`阅读全文：${title}`}>
+        <span>阅读全文</span>
+        <Arrow size={18} />
+      </a>
+    </div>
+  </div>
+</article>

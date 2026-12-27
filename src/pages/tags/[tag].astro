@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Arrow from '../../components/Arrow.astro';
+import {
+  getPublishedPosts,
+  collectTags,
+  formatDate,
+  type TagSummary,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = collectTags(posts);
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: { tag },
+  }));
+}
+
+interface Props {
+  tag: TagSummary;
+}
+
+const { tag } = Astro.props;
+const posts = await getPublishedPosts();
+const allTags = collectTags(posts);
+const channelNumber = allTags.findIndex((item) => item.key === tag.key) + 1;
+const pad = (value: number) => String(value).padStart(2, '0');
+---
+<BaseLayout
+  title={`#${tag.name} 频道`}
+  description={`Remy 的主题频道 #${tag.name}：共 ${tag.count} 篇文章，最近更新于 ${formatDate(tag.latest, 'long')}。`}
+>
+  <div class="container">
+    <header class="page-head channel-head">
+      <nav class="channel-crumb" aria-label="面包屑">
+        <a href="/tags/"><span aria-hidden="true">←</span> 全部主题</a>
+      </nav>
+      <p class="eyebrow">CHANNEL / {pad(channelNumber)}</p>
+      <h1 class="page-title channel-title"><span class="channel-title-hash" aria-hidden="true">#</span>{tag.name}</h1>
+      <div class="page-head-row">
+        <p class="page-lead">
+          这个频道收录了 {tag.count} 篇关于 <strong>#{tag.name}</strong> 的文章，最近一次更新于 {formatDate(tag.latest, 'long')}。
+        </p>
+        <p class="archive-total"><strong>{pad(tag.count)}</strong><span>POSTS<br />篇文章</span></p>
+      </div>
+    </header>
+
+    {
+      allTags.length > 1 && (
+        <nav class="channel-pills" aria-label="切换主题频道">
+          {allTags.map((item) => (
+            <a
+              class:list={['pill', { 'is-active': item.key === tag.key }]}
+              href={`/tags/${item.slug}/`}
+              aria-current={item.key === tag.key ? 'page' : undefined}
+            >
+              <span>#{item.name}</span>
+              <small>{pad(item.count)}</small>
+            </a>
+          ))}
+        </nav>
+      )
+    }
+
+    <h2 class="sr-only">#{tag.name} 主题下的文章</h2>
+    <div class:list={['post-grid', 'channel-grid-posts', { 'is-single': tag.posts.length === 1 }]}>
+      {tag.posts.map((post) => <PostCard post={post} />)}
+    </div>
+
+    <div class="archive-foot">
+      <p><span class="signal-dot" aria-hidden="true"></span> 正在收听 #{tag.name} 频道</p>
+      <div class="archive-foot-links">
+        <a class="btn btn-ghost btn-sm" href="/tags/"><span aria-hidden="true">←</span> 全部主题</a>
+        <a class="btn btn-ghost btn-sm" href="/posts/">文章归档 <Arrow size={15} /></a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

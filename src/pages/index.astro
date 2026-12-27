@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import FeaturedCard from '../components/FeaturedCard.astro';
+import PostCard from '../components/PostCard.astro';
+import SignalConsole from '../components/SignalConsole.astro';
+import Arrow from '../components/Arrow.astro';
+import { getPublishedPosts, collectTags, postUrl, formatDate } from '../lib/posts';
+import { site } from '../lib/site';
+
+const posts = await getPublishedPosts();
+const latest = posts[0];
+const recent = posts.slice(1, 5);
+const tags = collectTags(posts);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  alternateName: site.title,
+  url: 'https://remyd12138.github.io/',
+  description: site.description,
+  inLanguage: 'zh-CN',
+  author: { '@type': 'Person', name: site.name },
+};
+
+const tickerItems = [
+  'IDEAS',
+  '代码与文字',
+  'STAY CURIOUS',
+  'TECH',
+  '慢一点想',
+  'DESIGN',
+  '把想法发射出去',
+  'NOTES',
+  'LIFE',
+  'PERSONAL SIGNAL LOG',
+  'EST. 2026',
+];
+---
+<BaseLayout jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="signal-dot" aria-hidden="true"></span> PERSONAL SIGNAL LOG · VOL. 01</p>
+        <h1 class="hero-title" id="hero-title">
+          <span class="hero-line">把想法，</span>
+          <span class="hero-line"><span class="hero-accent">发射出去</span><span class="hero-period">。</span></span>
+        </h1>
+        <p class="hero-lead">{site.intro}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={latest ? postUrl(latest) : '/posts/'}>
+            <span>{latest ? '阅读最新信号' : '浏览全部文章'}</span>
+            <Arrow />
+          </a>
+          <a class="btn btn-ghost" href="/about/">关于 Remy</a>
+        </div>
+        {
+          latest && (
+            <p class="hero-note">
+              <span class="signal-dot" aria-hidden="true"></span>
+              <span>最新信号已上线 · {formatDate(latest.data.date)}</span>
+              <span class="hero-note-sep" aria-hidden="true">/</span>
+              <span>持续更新中</span>
+            </p>
+          )
+        }
+      </div>
+
+      <SignalConsole
+        postCount={posts.length}
+        tagCount={tags.length}
+        latestTitle={latest ? latest.data.title : '等待第一束信号'}
+        latestDate={latest ? formatDate(latest.data.date) : '—'}
+        latestUrl={latest ? postUrl(latest) : undefined}
+      />
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      {
+        [0, 1].map(() => (
+          <div class="ticker-group">
+            {tickerItems.map((item) => (
+              <>
+                <span>{item}</span>
+                <i class="ticker-star">✦</i>
+              </>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <section class="section home-featured" id="latest" aria-labelledby="latest-heading">
+    <div class="container">
+      <SectionHeader index="01" eyebrow="LATEST TRANSMISSION" title="最新信号" href="/posts/" linkLabel="全部文章" id="latest-heading" />
+      {
+        latest ? (
+          <FeaturedCard post={latest} />
+        ) : (
+          <div class="empty-state">
+            <span class="empty-code">NO SIGNAL YET</span>
+            <h3>信号站刚刚启动，第一篇文章还在路上。</h3>
+            <p>打开写作台，写下最近的一个想法，它就会出现在这里。</p>
+            <a class="btn btn-primary" href="/studio/">打开写作台 <Arrow /></a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    recent.length > 0 && (
+      <section class="section home-recent" aria-labelledby="recent-heading">
+        <div class="container">
+          <SectionHeader index="02" eyebrow="RECENT LOGS" title="最近的思考" href="/posts/" linkLabel="查看归档" id="recent-heading" />
+          <div class="post-grid">
+            {recent.map((post) => <PostCard post={post} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    tags.length > 0 && (
+      <section class="section home-channels" aria-labelledby="channels-heading">
+        <div class="container">
+          <SectionHeader index="03" eyebrow="TUNE IN" title="按频道收听" href="/tags/" linkLabel="全部主题" id="channels-heading" />
+          <div class="channel-grid">
+            {tags.map((tag) => (
+              <a class="channel" href={`/tags/${tag.slug}/`}>
+                <span class="channel-name"><span class="channel-hash" aria-hidden="true">#</span>{tag.name}</span>
+                <span class="channel-meta">
+                  <span class="channel-count">{String(tag.count).padStart(2, '0')} 篇</span>
+                  <span class="channel-arrow" aria-hidden="true"><Arrow size={16} /></span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section home-about" aria-labelledby="home-about-title">
+    <div class="container">
+      <div class="about-strip">
+        <div class="about-copy">
+          <p class="eyebrow">ABOUT / 关于</p>
+          <h2 id="home-about-title">你好，<br />我是 Remy<span class="about-period">。</span></h2>
+          <p>{site.intro}</p>
+          <a class="text-link" href="/about/">
+            认识我更多
+            <Arrow size={17} />
+          </a>
+        </div>
+        <div class="about-now">
+          <div class="about-now-head">
+            <span class="about-now-label">NOW / 现在</span>
+            <span class="signal-dot" aria-hidden="true"></span>
+            <span class="about-now-status">连续更新中</span>
+          </div>
+          <ul>
+            {
+              site.now.slice(0, 3).map((item, index) => (
+                <li>
+                  <span class="about-now-index">{String(index + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h3>{item.label}</h3>
+                    <p>{item.text}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

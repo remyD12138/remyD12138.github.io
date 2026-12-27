@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Arrow from '../components/Arrow.astro';
+import ArrowUpRight from '../components/ArrowUpRight.astro';
+import { site, hasEmail, aboutParagraphs } from '../lib/site';
+import { getPublishedPosts } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const facts = [
+  { label: '构建框架', value: 'Astro' },
+  { label: '写作方式', value: 'Pages CMS · 可视化' },
+  { label: '托管服务', value: 'GitHub Pages' },
+  { label: '视觉主题', value: 'Signal Log · 手写' },
+];
+---
+<BaseLayout title="关于" description={`关于 ${site.name}，以及这座个人信号站背后的想法。`}>
+  <div class="container">
+    <header class="page-head about-head">
+      <p class="eyebrow">ABOUT / 关于</p>
+      <div class="about-head-grid">
+        <h1 class="page-title about-title">你好，<br />我是 Remy<span class="about-period">。</span></h1>
+        <div class="about-head-side">
+          <p class="about-head-label"><span class="signal-dot" aria-hidden="true"></span> SIGNAL SOURCE · CH / 000</p>
+          <p class="about-head-lead">{site.intro}</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="about-layout">
+      <div class="about-main">
+        <section class="about-block" aria-labelledby="about-me-heading">
+          <div class="about-label">
+            <span class="about-num">01</span>
+            <h2 id="about-me-heading">关于我</h2>
+            <span class="about-label-en">BACKGROUND</span>
+          </div>
+          <div class="about-text">
+            {aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </section>
+
+        {
+          site.now.length > 0 && (
+            <section class="about-block" aria-labelledby="about-now-heading">
+              <div class="about-label">
+                <span class="about-num">02</span>
+                <h2 id="about-now-heading">现在</h2>
+                <span class="about-label-en">NOW</span>
+              </div>
+              <ul class="now-list">
+                {site.now.map((item, index) => (
+                  <li>
+                    <span class="now-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <div>
+                      <h3>{item.label}</h3>
+                      <p>{item.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <section class="about-block" aria-labelledby="about-site-heading">
+          <div class="about-label">
+            <span class="about-num">03</span>
+            <h2 id="about-site-heading">这座信号站</h2>
+            <span class="about-label-en">THIS SITE</span>
+          </div>
+          <div class="about-text">
+            <p>{site.siteNote ?? '这是一座用文字搭建的小小信号站。'}</p>
+            <p>
+              目前已经发射了 {posts.length} 篇信号。所有内容都放在公开的 GitHub 仓库里，
+              由我自己维护；没有广告、没有追踪脚本，也没有推荐算法决定你该看到什么。
+            </p>
+          </div>
+          <dl class="site-facts">
+            {
+              facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </section>
+      </div>
+
+      <aside class="about-side" aria-label="个人名片">
+        <div class="profile-card">
+          <div class="profile-top">
+            <div class="profile-logo" aria-hidden="true">R<i></i></div>
+            <div>
+              <p class="profile-name">Remy</p>
+              <p class="profile-role">WRITER · MAKER · CURIOUS</p>
+            </div>
+          </div>
+          <p class="profile-bio">写代码，也写字。相信把想法讲清楚，是一种温柔的创造力。</p>
+          <div class="profile-links">
+            {
+              site.github && (
+                <a href={site.github} target="_blank" rel="noopener noreferrer">
+                  GitHub <ArrowUpRight size={14} />
+                </a>
+              )
+            }
+            {hasEmail && <a href={`mailto:${site.email}`}>发邮件 <ArrowUpRight size={14} /></a>}
+            <a href="/rss.xml">RSS 订阅</a>
+            <a href="/studio/">写作台 <ArrowUpRight size={14} /></a>
+          </div>
+          <div class="profile-status">
+            <span class="signal-dot" aria-hidden="true"></span>
+            <span>SIGNAL OPEN · 随时接收</span>
+          </div>
+        </div>
+        <a class="about-back-link" href="/posts/">
+          <span>去读最近的信号</span>
+          <Arrow size={17} />
+        </a>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

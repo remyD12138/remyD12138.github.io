@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Arrow from '../components/Arrow.astro';
+---
+<BaseLayout title="信号丢失 (404)" description="这个页面不存在，或者文章已经搬去了别处。">
+  <section class="error-page" aria-labelledby="error-title">
+    <div class="container">
+      <div class="error-art" aria-hidden="true">
+        <span class="error-digit">4</span>
+        <span class="error-zero"><i></i></span>
+        <span class="error-digit">4</span>
+      </div>
+      <p class="eyebrow">ERROR 404 / SIGNAL LOST</p>
+      <h1 class="error-title" id="error-title">这条信号，<br />没有抵达任何页面。</h1>
+      <p class="error-lead">可能是链接写错了，或者这篇文章已经搬去了别处。试试从首页重新连接，或者翻翻旧文章。</p>
+      <div class="error-actions">
+        <a class="btn btn-primary" href="/"><span>返回首页</span><Arrow /></a>
+        <a class="btn btn-ghost" href="/posts/">浏览全部文章</a>
+      </div>
+      <p class="error-code-label" aria-hidden="true">ERR_404 · FREQUENCY NOT FOUND</p>
+    </div>
+  </section>
+</BaseLayout>

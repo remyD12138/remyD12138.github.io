@@ -1,0 +1,31 @@
+---
+import Arrow from './Arrow.astro';
+
+interface Props {
+  index: string;
+  eyebrow: string;
+  title: string;
+  href?: string;
+  linkLabel?: string;
+  id?: string;
+}
+const { index, eyebrow, title, href, linkLabel = '查看全部', id } = Astro.props;
+---
+<header class="section-head">
+  <div class="section-head-main">
+    <p class="section-kicker">
+      <span class="section-index">{index}</span>
+      <span class="section-line" aria-hidden="true"></span>
+      <span>{eyebrow}</span>
+    </p>
+    <h2 class="section-title" id={id}>{title}</h2>
+  </div>
+  {
+    href && (
+      <a class="section-link" href={href}>
+        <span>{linkLabel}</span>
+        <Arrow size={16} />
+      </a>
+    )
+  }
+</header>

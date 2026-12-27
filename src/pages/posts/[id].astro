@@ -1,0 +1,364 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CoverImage from '../../components/CoverImage.astro';
+import Arrow from '../../components/Arrow.astro';
+import {
+  type Post,
+  getPublishedPosts,
+  postUrl,
+  tagUrl,
+  formatDate,
+  excerpt,
+  readingTime,
+  wordCount,
+} from '../../lib/posts';
+import { site, aboutParagraphs } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const allPosts = await getPublishedPosts();
+const currentIndex = allPosts.findIndex((item) => item.id === post.id);
+const older = allPosts[currentIndex + 1] ?? null;
+const newer = allPosts[currentIndex - 1] ?? null;
+const { Content, headings } = await render(post);
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const isSinglePost = !older && !newer;
+
+const { title, date, tags } = post.data;
+const description = post.data.description.trim() || excerpt(post, 140);
+const minutes = readingTime(post.body ?? '');
+const words = wordCount(post.body ?? '');
+const number = String(allPosts.length - currentIndex).padStart(2, '0');
+const cover = post.data.cover?.trim();
+const base = Astro.site ?? new URL('https://remyd12138.github.io');
+const imageUrl = new URL(cover ?? '/og-default.png', base).href;
+const authorBio = aboutParagraphs[0] ?? site.intro;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  image: [imageUrl],
+  datePublished: date.toISOString(),
+  dateModified: date.toISOString(),
+  inLanguage: 'zh-CN',
+  wordCount: words,
+  keywords: tags.join(', '),
+  author: { '@type': 'Person', name: site.name, url: new URL('/about/', base).href },
+  publisher: { '@type': 'Person', name: site.name },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(postUrl(post), base).href },
+};
+---
+<BaseLayout
+  title={title}
+  description={description}
+  image={cover ?? '/og-default.png'}
+  type="article"
+  publishedTime={date.toISOString()}
+  jsonLd={jsonLd}
+>
+  <div class="read-progress" aria-hidden="true"><span id="read-progress-bar"></span></div>
+
+  <article class="article">
+    <header class="article-header">
+      <div class="container article-header-inner">
+        <nav class="article-crumbs" aria-label="面包屑导航">
+          <a href="/posts/"><span aria-hidden="true">←</span> 全部文章</a>
+          <span class="crumbs-sep" aria-hidden="true">/</span>
+          <span>LOG N° {number}</span>
+        </nav>
+
+        <div class="article-topline">
+          {
+            tags.length > 0 && (
+              <div class="tag-list article-tags">
+                {tags.map((tag) => (
+                  <a class="tag" href={tagUrl(tag)}>#{tag}</a>
+                ))}
+              </div>
+            )
+          }
+          <span class="article-serial">TRANSMISSION {number} / {String(allPosts.length).padStart(2, '0')}</span>
+        </div>
+
+        <h1 class="article-title">{title}</h1>
+        <p class="article-deck">{description}</p>
+
+        <div class="article-meta">
+          <div class="author-chip">
+            <span class="author-avatar" aria-hidden="true">R</span>
+            <span class="author-chip-copy">
+              <strong>Remy</strong>
+              <small>AUTHOR / 作者</small>
+            </span>
+          </div>
+          <span class="meta-rule" aria-hidden="true"></span>
+          <time datetime={date.toISOString()}>{formatDate(date, 'long')}</time>
+          <span class="meta-rule" aria-hidden="true"></span>
+          <span>约 {minutes} 分钟阅读</span>
+          <span class="meta-rule meta-rule-optional" aria-hidden="true"></span>
+          <span class="meta-optional">全文约 {words} 字</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <figure class="article-cover">
+        <div class="article-cover-frame">
+          <CoverImage post={post} eager />
+        </div>
+        <figcaption>
+          <span>FIG. {number} — SIGNAL COVER</span>
+          <span>{formatDate(date)} · REMY</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class:list={['container', 'article-layout', { 'no-toc': toc.length < 2 }]}>
+      <div class="article-body">
+        <div class="prose" id="article-content">
+          <Content />
+        </div>
+
+        <div class="article-end" aria-hidden="true"><span></span><i></i><span></span></div>
+
+        <div class="article-actions">
+          {
+            tags.length > 0 && (
+              <div class="tag-list">
+                {tags.map((tag) => (
+                  <a class="tag" href={tagUrl(tag)}>#{tag}</a>
+                ))}
+              </div>
+            )
+          }
+          <button class="copy-link" type="button" data-copy-link>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span data-copy-label>复制文章链接</span>
+          </button>
+        </div>
+
+        <div class="article-author-card">
+          <div class="author-logo" aria-hidden="true">R<i></i></div>
+          <div class="author-copy">
+            <p class="author-kicker">WRITTEN BY</p>
+            <h2>Remy</h2>
+            <p>{authorBio}</p>
+            <a class="text-link" href="/about/">更多关于我 <Arrow size={16} /></a>
+          </div>
+        </div>
+      </div>
+
+      {
+        toc.length >= 2 && (
+          <aside class="article-toc" aria-label="本文目录">
+            <div class="toc-inner">
+              <p class="toc-label"><span>ON THIS PAGE</span><span>目录</span></p>
+              <nav aria-label="目录导航">
+                <ol>
+                  {toc.map((heading, index) => (
+                    <li class:list={['toc-item', `toc-depth-${heading.depth}`]}>
+                      <a href={`#${heading.slug}`} data-toc-link>
+                        <span class="toc-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                        <span>{heading.text}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+              <button class="toc-top" type="button" data-back-top>
+                <span>回到顶部</span>
+                <span aria-hidden="true">↑</span>
+              </button>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+
+    <nav class="container article-pager" aria-label="文章导航">
+      {
+        isSinglePost ? (
+          <a class="pager-card pager-archive pager-single" href="/posts/">
+            <span class="pager-label"><span>ARCHIVE</span> 全部信号</span>
+            <span class="pager-title">返回文章归档 <Arrow size={18} /></span>
+          </a>
+        ) : (
+          <>
+            {older ? (
+              <a class="pager-card pager-prev" href={postUrl(older)} rel="prev">
+                <span class="pager-label"><Arrow size={15} class="pager-arrow-back" /> 较早的信号</span>
+                <span class="pager-title">{older.data.title}</span>
+              </a>
+            ) : (
+              <a class="pager-card pager-archive" href="/posts/">
+                <span class="pager-label"><span>ARCHIVE</span> 全部信号</span>
+                <span class="pager-title">浏览全部文章 <Arrow size={18} /></span>
+              </a>
+            )}
+            {newer ? (
+              <a class="pager-card pager-next is-next" href={postUrl(newer)} rel="next">
+                <span class="pager-label">更新的信号 <Arrow size={15} /></span>
+                <span class="pager-title">{newer.data.title}</span>
+              </a>
+            ) : (
+              <a class="pager-card pager-archive is-next" href="/posts/">
+                <span class="pager-label"><span>ARCHIVE</span> 全部信号</span>
+                <span class="pager-title">浏览全部文章 <Arrow size={18} /></span>
+              </a>
+            )}
+          </>
+        )
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      /* fall through to the legacy path */
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const legacyDoc = document as unknown as { execCommand(command: string): boolean };
+      const ok = legacyDoc.execCommand('copy');
+      area.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  // Reading progress bar
+  const progressBar = document.getElementById('read-progress-bar');
+  const article = document.querySelector<HTMLElement>('.article');
+  const updateProgress = () => {
+    if (!progressBar || !article) return;
+    const rect = article.getBoundingClientRect();
+    const total = article.offsetHeight - window.innerHeight;
+    const progressed = total > 0 ? Math.min(Math.max(-rect.top / total, 0), 1) : 0;
+    progressBar.style.transform = `scaleX(${progressed.toFixed(4)})`;
+  };
+
+  // Table of contents highlighting
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const tocEntries = tocLinks
+    .map((link) => {
+      const raw = link.getAttribute('href')?.replace(/^#/, '') ?? '';
+      let id = raw;
+      try {
+        id = decodeURIComponent(raw);
+      } catch {
+        /* keep raw id */
+      }
+      return { link, heading: document.getElementById(id) };
+    })
+    .filter((entry): entry is { link: HTMLAnchorElement; heading: HTMLElement } => Boolean(entry.heading));
+
+  const updateToc = () => {
+    if (tocEntries.length === 0) return;
+    let active = tocEntries[0];
+    for (const entry of tocEntries) {
+      if (entry.heading.getBoundingClientRect().top <= 160) active = entry;
+    }
+    for (const entry of tocEntries) {
+      const isActive = entry === active;
+      entry.link.classList.toggle('is-active', isActive);
+      if (isActive) entry.link.setAttribute('aria-current', 'location');
+      else entry.link.removeAttribute('aria-current');
+    }
+  };
+
+  let scrollQueued = false;
+  const onScroll = () => {
+    if (scrollQueued) return;
+    scrollQueued = true;
+    window.requestAnimationFrame(() => {
+      updateProgress();
+      updateToc();
+      scrollQueued = false;
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  updateProgress();
+  updateToc();
+
+  document.querySelectorAll<HTMLButtonElement>('[data-back-top]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  });
+
+  // Copy article URL
+  const copyLinkButton = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+  const copyLabel = copyLinkButton?.querySelector<HTMLElement>('[data-copy-label]');
+  copyLinkButton?.addEventListener('click', async () => {
+    if (!copyLabel) return;
+    const ok = await copyText(`${window.location.origin}${window.location.pathname}`);
+    copyLabel.textContent = ok ? '链接已复制' : '复制失败，请手动复制地址';
+    copyLinkButton.classList.toggle('is-copied', ok);
+    window.setTimeout(() => {
+      copyLabel.textContent = '复制文章链接';
+      copyLinkButton.classList.remove('is-copied');
+    }, 2200);
+  });
+
+  // Copy buttons for code blocks
+  document.querySelectorAll<HTMLElement>('.prose pre').forEach((pre) => {
+    if (!pre.parentNode) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-frame';
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-code';
+    button.textContent = '复制';
+    button.setAttribute('aria-label', '复制这段代码');
+    wrapper.appendChild(button);
+
+    let resetTimer = 0;
+    button.addEventListener('click', async () => {
+      const code = (pre.querySelector('code')?.innerText ?? pre.innerText).replace(/\n$/, '');
+      const ok = await copyText(code);
+      button.textContent = ok ? '已复制' : '复制失败';
+      button.classList.toggle('is-copied', ok);
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        button.textContent = '复制';
+        button.classList.remove('is-copied');
+      }, 1800);
+    });
+  });
+</script>

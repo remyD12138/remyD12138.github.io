@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Arrow from '../../components/Arrow.astro';
+import { getPublishedPosts, groupPostsByYear, postUrl, formatDate, excerpt, readingTime } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const groups = groupPostsByYear(posts);
+const numbered = posts.map((post, index) => ({ post, number: posts.length - index }));
+const numberById = new Map(numbered.map(({ post, number }) => [post.id, number]));
+---
+<BaseLayout title="全部文章" description="Remy 的全部文章归档：按年份整理的技术、创作、生活与思考笔记。">
+  <div class="container">
+    <header class="page-head archive-head">
+      <p class="eyebrow">ARCHIVE / 全部信号</p>
+      <h1 class="page-title">所有信号，<br /><span class="title-outline">按时间归档。</span></h1>
+      <div class="page-head-row">
+        <p class="page-lead">从最近的一次发射往回翻。没有算法排序，只有日期、标题和当时认真写下的字。</p>
+        <p class="archive-total"><strong>{String(posts.length).padStart(2, '0')}</strong><span>TRANSMISSIONS<br />篇已发射</span></p>
+      </div>
+    </header>
+
+    {
+      groups.length > 0 ? (
+        <div class="archive">
+          {groups.map((group) => (
+            <section class="archive-year" aria-labelledby={`year-${group.year}`}>
+              <div class="archive-year-head">
+                <h2 id={`year-${group.year}`}>{group.year}</h2>
+                <span class="archive-year-line" aria-hidden="true"></span>
+                <span class="archive-year-count">{group.posts.length} 篇信号</span>
+              </div>
+              <ol class="archive-list">
+                {group.posts.map((post) => (
+                  <li>
+                    <article class="archive-row">
+                      <a class="archive-link" href={postUrl(post)}>
+                        <span class="archive-num" aria-hidden="true">{String(numberById.get(post.id) ?? 0).padStart(2, '0')}</span>
+                        <div class="archive-main">
+                          <div class="post-meta">
+                            <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                            <span class="meta-dot" aria-hidden="true"></span>
+                            <span>约 {readingTime(post.body ?? '')} 分钟阅读</span>
+                          </div>
+                          <h3 class="archive-title">{post.data.title}</h3>
+                          <p class="archive-excerpt">{excerpt(post, 104)}</p>
+                          {post.data.tags.length > 0 && (
+                            <div class="tag-list">
+                              {post.data.tags.map((tag) => <span class="tag">#{tag}</span>)}
+                            </div>
+                          )}
+                        </div>
+                        <span class="archive-arrow" aria-hidden="true"><Arrow size={20} /></span>
+                      </a>
+                    </article>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <span class="empty-code">NO TRANSMISSIONS</span>
+          <h3>这里还没有文章。</h3>
+          <p>第一篇信号发布后，会自动按日期出现在这里。</p>
+          <a class="btn btn-primary" href="/studio/">去写作台写一篇 <Arrow /></a>
+        </div>
+      )
+    }
+
+    <div class="archive-foot">
+      <p><span class="signal-dot" aria-hidden="true"></span> 新文章发布后会自动归档，无需手动整理。</p>
+      <div class="archive-foot-links">
+        <a class="btn btn-ghost btn-sm" href="/tags/">按主题浏览</a>
+        <a class="btn btn-ghost btn-sm" href="/rss.xml">RSS 订阅</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

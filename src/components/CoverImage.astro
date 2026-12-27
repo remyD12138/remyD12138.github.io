@@ -1,0 +1,28 @@
+---
+import type { Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  eager?: boolean;
+}
+const { post, eager = false } = Astro.props;
+const cover = post.data.cover?.trim();
+---
+{
+  cover ? (
+    <img
+      src={cover}
+      alt=""
+      width="1200"
+      height="630"
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  ) : (
+    <div class="fallback-cover" aria-hidden="true">
+      <span class="fallback-kicker">REMY / SIGNAL LOG</span>
+      <strong>{post.data.title}</strong>
+      <span class="fallback-mark">TX · {post.data.tags[0] ?? 'notes'}</span>
+    </div>
+  )
+}

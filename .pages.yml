@@ -1,0 +1,103 @@
+# Pages CMS 配置 · https://pagescms.org/docs/configuration/
+# 在 https://app.pagescms.org/github/remyD12138/remyd12138.github.io 打开写作面板。
+media:
+  input: public/uploads
+  output: /uploads
+  rename: random
+  extensions: [jpg, jpeg, png, webp, gif]
+  maxsize: 5242880 # 单张图片最大 5 MB
+
+content:
+  - name: posts
+    label: 文章
+    type: collection
+    path: src/content/posts
+    filename: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+    exclude: []
+    view:
+      fields: [date, tags, title]
+      sort:
+        - field: date
+          direction: desc
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: description
+        label: 摘要
+        type: text
+        description: 显示在文章卡片、浏览器摘要和 RSS 中；不填时会自动截取正文开头。
+      - name: date
+        label: 发布日期
+        type: date
+        required: true
+        options:
+          time: true
+          timezone: Asia/Shanghai
+      - name: cover
+        label: 封面图
+        type: image
+        description: 建议 1200 × 630 的横图；不选时会自动使用抽象渐变封面。
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+        description: 每个标签一个词，例如 notes、tech、ideas。
+      - name: body
+        label: 正文
+        type: rich-text
+        required: true
+        options:
+          switcher: false
+
+  - name: site
+    label: 站点资料
+    type: file
+    path: src/data/site.json
+    fields:
+      - name: tagline
+        label: 首页标语
+        type: string
+        required: true
+      - name: description
+        label: 站点描述
+        type: text
+        required: true
+        description: 用于浏览器标题、搜索结果和 RSS。
+      - name: intro
+        label: 首页简介
+        type: text
+        required: true
+      - name: about
+        label: 关于页正文
+        type: text
+        required: true
+        description: 用空行分隔段落。
+      - name: github
+        label: GitHub 主页
+        type: string
+      - name: email
+        label: 公开邮箱
+        type: string
+        description: 可留空。填写后会显示在关于页和页脚。
+      - name: now
+        label: 现在关注
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: 小标题
+            type: string
+            required: true
+          - name: text
+            label: 内容
+            type: text
+            required: true
+      - name: siteNote
+        label: 关于本站的说明
+        type: text
+
+settings:
+  content:
+    merge: true

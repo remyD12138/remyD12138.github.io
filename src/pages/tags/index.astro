@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Arrow from '../../components/Arrow.astro';
+import { getPublishedPosts, collectTags } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const tags = collectTags(posts);
+---
+<BaseLayout title="主题频道" description="按主题浏览 Remy 的文章：技术、AI、创作、生活与各种正在成形的想法。">
+  <div class="container">
+    <header class="page-head tags-head">
+      <p class="eyebrow">CHANNELS / 主题频道</p>
+      <h1 class="page-title">按频道，<br /><span class="title-outline">找到同频的内容。</span></h1>
+      <div class="page-head-row">
+        <p class="page-lead">每个标签都是一个频道。选一个你感兴趣的关键词，听听那里正在发生什么。</p>
+        <p class="archive-total"><strong>{String(tags.length).padStart(2, '0')}</strong><span>CHANNELS<br />个频道</span></p>
+      </div>
+    </header>
+
+    {
+      tags.length > 0 ? (
+        <div class="tag-cloud">
+          {tags.map((tag, index) => (
+            <a class="tag-tile" href={`/tags/${tag.slug}/`}>
+              <div class="tag-tile-top">
+                <span class="tag-tile-index">CH {String(index + 1).padStart(2, '0')}</span>
+                <span class="tag-tile-dot" aria-hidden="true"></span>
+              </div>
+              <h2 class="tag-tile-name"><span class="tag-tile-hash" aria-hidden="true">#</span>{tag.name}</h2>
+              <div class="tag-tile-foot">
+                <span>{tag.count} 篇文章</span>
+                <span class="tag-tile-arrow" aria-hidden="true"><Arrow size={18} /></span>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <span class="empty-code">NO CHANNELS</span>
+          <h3>还没有主题频道。</h3>
+          <p>在文章里添加标签后，这里会自动生成对应的频道。</p>
+          <a class="btn btn-primary" href="/posts/">浏览全部文章 <Arrow /></a>
+        </div>
+      )
+    }
+
+    <div class="archive-foot">
+      <p><span class="signal-dot" aria-hidden="true"></span> 频道由文章标签自动生成，不需要手动维护。</p>
+      <div class="archive-foot-links">
+        <a class="btn btn-ghost btn-sm" href="/posts/">查看全部文章</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

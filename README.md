@@ -1,0 +1,203 @@
+# Remy · 信号日志
+
+> 把想法，发射出去。
+
+Remy 的个人博客，也是一座小小的 **Signal Log（信号日志）**：先把此刻真实的想法写下来、发射出去，再在回应里校准。
+
+它不想做成档案馆或作品集。这里更在意的是一篇文章读起来有没有「人在说话」：手写的中文排版、像收音机刻度一样的日期与编号、一张会呼吸的信号控制台，以及一点点深夜电台的气质。
+
+> **当前状态**：项目在本地开发与验证，尚未创建 GitHub 远端仓库或配置 GitHub Pages，站点尚未上线。`https://remyd12138.github.io/` 是 [astro.config.mjs](astro.config.mjs) 中配置的**目标地址**；部署工作流 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) 已随仓库就绪，推送到 GitHub 并按[部署到 GitHub Pages](#部署到-github-pages)完成 Pages 设置后才会生效。Pages CMS 同样需要仓库推到 GitHub 后才能接入。
+
+## 设计理念
+
+- **Signal Log · 先发射，再校准**：首页标语是「把想法，发射出去。」文章编号叫 `TRANSMISSION`，归档叫「所有信号」，标签叫「频道」，RSS 叫「订阅信号」。命名不是装饰，而是想提醒写作的人：不必等想法完全成形。
+- **默认深色，可切浅色**：深墨色底配荧光黄绿与青色的信号色，像深夜的终端；浅色是暖纸色，适合白天。主题在首屏绘制前由内联脚本读取 `localStorage` 决定，不会闪一下白屏；切换按钮在页头，选择会记住。
+- **手写而不是套模板**：没有 UI 框架，样式全部手写。标题用 Space Grotesk，中文回落到系统字体，等宽数字与标签用 JetBrains Mono；字体经 Fontsource 自托管，不请求第三方。
+- **克制的隐私**：没有追踪脚本、没有广告、没有评论区，不主动加载第三方资源。
+- **为写作服务**：博主不需要写 Markdown——在 Pages CMS 的可视化编辑器里写好保存，剩下的交给 GitHub Actions。
+
+## 功能
+
+- **首页**：标语 Hero、Canvas 实时信号控制台 `signal://remy/live`（带 SVG 回退）、最新信号大卡片、最近文章、频道网格、简介与「现在」。
+- **文章页**：阅读进度条、自动目录（正文有 2 个以上二/三级标题时出现，带滚动高亮）、代码块一键复制、GFM 表格横向滚动、上一篇 / 下一篇、标签、封面或自动渐变封面、复制文章链接。
+- **内容发现**：归档页按年分组；标签聚合页与各频道页；RSS、sitemap、robots.txt、Open Graph / Twitter Card 与 JSON-LD。
+- **图文**：支持封面图与正文插图；示例封面和示意图都是脚本生成的原创图形。
+- **关于页**：自我介绍、现在关注、站点说明、联系方式（邮箱留空则不显示）。
+- **个性化**：深 / 浅主题切换并持久化；页头与移动端导航。
+- **写作入口**：Pages CMS 可视化编辑器（见 [docs/WRITING.md](docs/WRITING.md)），站内 `/studio/` 写作台给出了入口与提醒。
+- **无框架依赖**：客户端 JS 只有主题切换、导航、Canvas 控制台、目录/进度条、复制等少量原生脚本。
+
+## 技术栈
+
+| 层 | 选型 |
+| --- | --- |
+| 框架 | [Astro](https://astro.build/) 7.5.3（`package.json` 声明 `^7.5.3`，锁文件解析为 7.5.3） |
+| 语言 | TypeScript（`astro/tsconfigs/strict`） |
+| 内容 | Astro Content Collections（glob loader）+ Markdown |
+| Markdown 增强 | `unified`、`rehype-slug`、自定义 `rehype-blog`（表格滚动容器、图片懒加载、外链新窗口），Shiki 代码高亮（`github-dark-default`） |
+| 样式与交互 | 手写 CSS + 原生 JavaScript，无 UI 框架 |
+| 字体 | `@fontsource-variable/space-grotesk`、`@fontsource-variable/jetbrains-mono`（自托管） |
+| 订阅与 SEO | `@astrojs/rss`，自写 sitemap / robots，JSON-LD |
+| 图形资源 | `sharp` + `scripts/generate-assets.mjs` 程序化生成 SVG 并渲染为 PNG |
+| 质量保障 | Playwright + axe-core（`scripts/qa.mjs`，桌面 / 移动 / 多宽度 / 无障碍 / 主题 / 交互） |
+| 包管理 | pnpm 11.28.5（`packageManager` 字段），Node.js `>=22.23.4` |
+| 写作与发布 | Pages CMS（GitHub App，可视化富文本）+ GitHub Actions + GitHub Pages（待配置） |
+
+## 快速开始
+
+环境要求：**Node.js ≥ 22.23.4**、**pnpm 11.28.5**（可用 `corepack enable` 与 `corepack prepare pnpm@11.28.5 --activate` 对齐版本）。
+
+```bash
+pnpm install        # 安装依赖
+pnpm dev            # 启动本地开发服务器，默认 http://localhost:4321
+pnpm build          # 生产构建，输出到 dist/
+pnpm preview        # 本地预览已构建的站点，默认 http://localhost:4321
+pnpm check          # Astro + TypeScript 类型/模板检查（astro check）
+pnpm test:e2e       # 运行端到端 QA（scripts/qa.mjs），需要先有 preview 在 4321 端口
+```
+
+### 关于 `pnpm test:e2e`
+
+`test:e2e` 不会自己启动服务器，也不会下载浏览器。正确顺序：
+
+1. 终端 A：`pnpm build && pnpm preview`（默认 `http://localhost:4321`）；
+2. 终端 B：`pnpm test:e2e`。
+
+[scripts/qa.mjs](scripts/qa.mjs) 默认访问 `http://127.0.0.1:4321`，可用环境变量 `QA_BASE_URL` 覆盖（例如 PowerShell 里先执行 `$env:QA_BASE_URL = "http://localhost:4321"` 再 `pnpm test:e2e`）。它通过 `CHROME_PATH` 或系统已安装的 Chrome / Edge 启动 Playwright，因此本机需装有其一。脚本每次会重建 `qa-output/`，把截图与 `report.json` 写在其中；有失败时以非零状态退出。QA 对示例文章有硬编码检查（例如归档、表格、代码复制、首页内链），请不要随意删除或重命名 `src/content/posts/` 里的示例文章，否则需要同步调整脚本。
+
+其他脚本：`pnpm assets` 重新生成封面、示意图、OG 图与图标并写入 `public/`（仅维护视觉资产时使用）。
+
+## 目录结构
+
+```text
+remy_plog/
+├── .github/workflows/deploy.yml # GitHub Actions：pnpm 构建并发布到 GitHub Pages
+├── .pages.yml                  # Pages CMS 配置：文章集合、站点资料、媒体库、字段
+├── astro.config.mjs            # Astro 配置：site、trailingSlash、unified/rehype、Shiki
+├── package.json / pnpm-lock.yaml
+├── tsconfig.json
+├── public/                     # 原样发布的静态资源（含 .nojekyll）
+│   ├── favicon.svg / apple-touch-icon.png / og-default.png
+│   └── uploads/                # Pages CMS 上传目录 + 示例封面与正文示意图
+├── scripts/
+│   ├── generate-assets.mjs     # 程序化生成所有位图素材（pnpm assets）
+│   └── qa.mjs                  # 端到端 QA（pnpm test:e2e）
+├── src/
+│   ├── components/             # Header、Footer、CoverImage、PostCard、SignalConsole 等
+│   ├── content.config.ts       # posts 集合的 schema
+│   ├── content/posts/          # 文章：Markdown + frontmatter（唯一的内容来源）
+│   ├── data/site.json          # 站点资料：名称、简介、关于、邮箱等
+│   ├── layouts/BaseLayout.astro
+│   ├── lib/
+│   │   ├── site.ts             # 读取并导出站点资料
+│   │   ├── posts.ts            # 排序、URL、日期、阅读时长、标签
+│   │   └── rehype-blog.mjs     # Markdown 渲染增强
+│   ├── pages/                  # 文件路由：首页、文章、归档、标签、关于、studio、
+│   │                           # rss.xml、sitemap.xml、robots.txt、404
+│   └── styles/global.css       # 手写样式与主题变量
+└── docs/
+    └── WRITING.md              # 给博主的写作指南
+```
+
+`qa-output/`、`dist/`、`.astro/` 等为本地生成物，已在 `.gitignore` 中忽略。
+
+## 内容模型
+
+文章是 `src/content/posts/` 下的 Markdown 文件（`.md`，集合未启用 MDX），由 [src/content.config.ts](src/content.config.ts) 校验。frontmatter 支持五个字段：
+
+| 字段 | 类型 | 是否必填 | 说明 |
+| --- | --- | --- | --- |
+| `title` | string（去首尾空白，非空） | 必填 | 文章标题；为空会导致校验失败 |
+| `description` | string | 可选，默认 `""` | 卡片、文章导语、meta 描述与 RSS 中使用的摘要；为空时自动截取正文开头 |
+| `date` | 日期（`z.coerce.date()`） | 必填 | 同时决定排序与显示日期；必须能解析为合法日期 |
+| `cover` | string | 可选 | 封面图公开路径，例如 `/uploads/cover-echoes.png`；不填则显示 CSS 渐变封面 |
+| `tags` | string[] | 可选，默认 `[]` | 标签列表，每个标签一个词 |
+
+最小文章 frontmatter 示例：
+
+```yaml
+---
+title: "把周末调成慢速：一份反效率清单"
+description: "一段可选的摘要。"
+date: 2026-11-28T09:20:00+08:00
+cover: /uploads/cover-weekend.png
+tags: [life, notes]
+---
+```
+
+要点：
+
+- **没有草稿字段**：schema 中没有 `draft`，[src/lib/posts.ts](src/lib/posts.ts) 的 `getPublishedPosts()` 返回集合中的全部文章，按 `date` 降序。写 `draft: true` 不会隐藏文章；未来日期也不会被过滤，保存并部署后同样会公开。
+- **排序与显示时区**：一律按 `Asia/Shanghai` 计算（包括归档按年分组）。
+- **网址由文件名决定**：文章 URL 为 `/posts/<集合内 id>/`，即文件名去掉 `.md`。注意 `trailingSlash: 'always'` 与 `build.format: 'directory'`，规范地址以 `/` 结尾。示例文章命名为 `YYYY-MM-DD-短名.md`（如 `2026-12-27-echoes.md`）。
+- **Pages CMS 新建的文件名规则**：`.pages.yml` 中模板为 `{year}-{month}-{day}-{hour}{minute}{second}.md`，生成的是创建时刻的时间戳文件名；这同样合法，只是一个由创建时间决定的网址。之后改标题不会改网址；手动重命名会让旧链接失效。
+- **内部图片引用**：正文里写 `/uploads/<文件名>`（不要写 `public/uploads/...`，也不要写本机路径）。
+
+现有 5 篇示例文章：`2026-11-28-slow-weekend.md`、`2026-12-06-debugging.md`、`2026-12-14-ai-tools.md`、`2026-12-21-why-blog.md`、`2026-12-27-echoes.md`，分别演示了列表与引用、代码块、GFM 表格、长文排版与正文插图。站的标签来自它们：`notes`、`writing`、`ideas`、`tech`、`ai`、`life`。
+
+## 写作入口
+
+1. **Pages CMS（推荐）**：打开 <https://app.pagescms.org/github/remyD12138/remyd12138.github.io>，用 GitHub 授权并让 Pages CMS GitHub App 访问该仓库，然后在左侧「文章」集合里新建或编辑条目。正文是 `rich-text` 可视化编辑器（`.pages.yml` 设置了 `switcher: false`，不显示源码切换），保存即 commit 到 GitHub；图片通过媒体库上传到 `public/uploads/` 并以 `/uploads/...` 引用。字段、排版、排查详见 [docs/WRITING.md](docs/WRITING.md)。*前提：仓库已推到 GitHub 并安装授权了 Pages CMS。*
+2. **站内 `/studio/` 备忘台**：一页写作台，汇总入口链接、三步流程、写作前的三个提醒（保存即公开、图片自动进 `public/uploads/`、网址由创建时间生成）以及写作面板地址。它本身不保存内容，真正的编辑器在 Pages CMS。
+3. **本地 Markdown**：直接用任意编辑器改 `src/content/posts/*.md`，`pnpm dev` 预览。适合批量改动或想离开浏览器写作的时候。
+
+## 部署到 GitHub Pages
+
+目标：把仓库推到 GitHub，由 GitHub Actions 构建并发布到 `https://remyd12138.github.io/`。**以下 GitHub 侧步骤尚未执行**（站点尚未上线）；构建与发布流程已经写在仓库的 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) 里，推送后即可使用。
+
+### 1. 创建仓库并推送
+
+- 推荐在 GitHub 账户 `remyD12138` 下新建**公开**仓库 `remyD12138.github.io`（这样站点位于域根，与本项目所有以 `/` 开头的站内链接、图片、`/studio/`、`/rss.xml` 等路径一致）。
+- 在本地把项目推到这个仓库的 `main` 分支（务必包含 `pnpm-lock.yaml`：工作流用 pnpm 缓存与 `--frozen-lockfile` 安装依赖）。
+- 若改用自定义域名或其他部署方式，必须保证站点由**域根**提供：`astro.config.mjs` 未设置 `base`，页面中大量链接是根绝对路径。若部署在 `/<repo>/` 子路径下，需要同步改 `base` 与这些链接，不能只改配置。
+
+### 2. 已内置的工作流：`.github/workflows/deploy.yml`
+
+工作流名为 `Deploy Remy to GitHub Pages`，没有使用 `withastro/action` 封装，而是直接组合 GitHub 官方的 Pages Action 与 pnpm/Node 环境，步骤全部在仓库的 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) 里：
+
+- **触发**：推送到 `main` 或手动 `workflow_dispatch`；`concurrency.group: pages` 且 `cancel-in-progress: true`，连续保存时以最新一次为准，旧部署不会覆盖新部署。
+- **权限**：`contents: read`、`pages: write`、`id-token: write`。
+- **build 任务**：`actions/checkout@v7` → `pnpm/action-setup@v6`（pnpm 11.28.5）→ `actions/setup-node@v7`（Node 24，启用 pnpm 缓存）→ `actions/configure-pages@v6` → `pnpm install --frozen-lockfile` → `pnpm build` → `actions/upload-pages-artifact@v5` 上传 `./dist`。
+- **deploy 任务**：依赖 build 成功，在 `github-pages` 环境中用 `actions/deploy-pages@v5` 发布，`page_url` 即部署地址。
+
+因此要让部署成功：推送时带上 `.github/workflows/deploy.yml`、`pnpm-lock.yaml` 与 `public/.nojekyll`；不要单独手改锁文件，否则 `--frozen-lockfile` 会失败。若以后升级 pnpm 或 Node，需要同步更新工作流与 `package.json` 的 `engines` / `packageManager`。
+
+### 3. 在 GitHub 上开启 Pages
+
+- 进入仓库 **Settings → Pages**，把 **Source** 设为 **GitHub Actions**。
+- 首次推送到 `main`（或在 **Actions** 页手动运行 `Deploy Remy to GitHub Pages`），等待 build 与 deploy 两个任务成功，站点即可在 `https://remyd12138.github.io/` 访问。
+- 之后每次推送 `main`（包括 Pages CMS 的保存）都会自动重新构建与发布；失败时可以在 Actions 里重跑。
+- 如果之后换用自定义域名：在 `public/CNAME` 写入域名，把 `astro.config.mjs` 的 `site` 改为新地址，并保持不设 `base`；同时检查散落在页面里的硬编码域名（见[配置要点](#配置要点)）。
+
+### 部署前检查清单
+
+- [ ] 本地 `pnpm check` 与 `pnpm build` 通过；需要回归时按上文启动 `pnpm preview` 后跑 `pnpm test:e2e`。
+- [ ] 推送内容包含 `.github/workflows/deploy.yml`、`pnpm-lock.yaml` 与 `public/.nojekyll`。
+- [ ] 仓库可见性、GitHub Pages 的 Source、以及工作流权限无误。
+- [ ] `src/data/site.json` 的 `siteNote` 等文案与实际状态一致（当前写着「托管于 GitHub Pages」，部署完成前只是站点自述）。
+- [ ] 公开仓库的历史里没有隐私信息或密钥（见下节）。
+
+## 配置要点
+
+- **站点地址**：`astro.config.mjs` 的 `site: 'https://remyd12138.github.io'`（无尾部斜杠）；同时 `trailingSlash: 'always'`、`build.format: 'directory'`。另有 6 处硬编码了同一地址作为 fallback 或 JSON-LD/robots/RSS 的绝对 URL：`src/layouts/BaseLayout.astro`、`src/pages/index.astro`、`src/pages/robots.txt.ts`、`src/pages/rss.xml.ts`、`src/pages/sitemap.xml.ts`、`src/pages/posts/[id].astro`。换域名时只改 `astro.config.mjs` 不够，需要一并搜索替换。
+- **站点文案与资料**：`src/data/site.json`（`name`、`title`、`tagline`、`description`、`intro`、`about`、`github`、`email`、`now`、`siteNote`），由 `src/lib/site.ts` 读取导出；`email` 留空时关于页与页脚不显示邮箱。Pages CMS 的「站点资料」可改其中大部分字段，但 `name` 与 `title` 不在表单里，靠 `settings.content.merge: true` 在保存时保留——若关掉 merge，在 CMS 里保存站点资料会丢掉这两个键。
+- **Pages CMS**：`.pages.yml`。注意其中的仓库 URL 与 `/studio/` 页面里的入口 URL（`app.pagescms.org/github/remyD12138/remyd12138.github.io`）；GitHub 用户名或仓库名变更时要同步改 `.pages.yml` 顶部注释、`/studio/` 页面以及本文档。
+- **媒体库**：`media.input: public/uploads`（文件实际存放处）、`media.output: /uploads`（写进内容的公开路径）、`rename: random`（上传即随机文件名）、允许 `jpg / jpeg / png / webp / gif`，`maxsize: 5242880`（5 MB）。换目录时两处要成对修改，并同步迁移已有文件。
+- **Markdown 渲染**：`astro.config.mjs` 中 `markdown.processor` 使用自建 `unified` 配置，注册 `rehype-slug`（标题锚点）与 `rehype-blog`（[src/lib/rehype-blog.mjs](src/lib/rehype-blog.mjs)：表格包 `.table-scroll`、图片懒加载、外链新窗口）。Shiki 主题为 `github-dark-default`。
+- **主题**：默认 `data-theme="dark"`，`localStorage` 键 `remy-theme`，可选 `light`；`BaseLayout.astro` 的首屏内联脚本负责无闪烁恢复，`theme-color` 随之在 `#070A0F`（深）与 `#F3EFE6`（浅）之间切换。
+- **质量脚本**：`pnpm test:e2e` 默认 base 为 `http://127.0.0.1:4321`，依赖本机 Chrome/Edge；`qa-output/` 自动重建。脚本对示例文章内容与路由有具体断言，改动示例或路由时需同步维护。
+
+## 隐私与安全
+
+- **保存即公开**：Pages CMS 保存会把内容 commit 到 GitHub 仓库。若仓库是公开的，文章、修订历史、删除过的内容都可能被看到；不要把密钥、密码、Token、个人证件、住址、未公开的他人信息写进正文、摘要、图片或 frontmatter。误发后仅删除文章不够——Git 历史仍在，需要重写历史并轮换相关凭据。
+- **前端可见的一切都不是秘密**：`PUBLIC_` 环境变量与打包进站点的内容都是公开的。本项目当前不需要任何密钥即可构建。
+- **账号与权限**：Pages CMS 通过 GitHub App 获得授权，只授予所需仓库，不要勾选「所有仓库」；离开电脑时退出登录。GitHub Actions 权限按官方工作流最小化声明（`contents: read`、`pages: write`、`id-token: write`），不要在 workflow 里打印敏感信息。
+- **本站自身**：无追踪、无广告、无第三方字体或脚本请求；`/studio/` 页面带 `noindex` 且不含任何凭据，只是入口说明。公开邮箱默认留空，填写后即公开。
+- **本地文件**：`.gitignore` 已忽略 `node_modules/`、`dist/`、`.astro/`、`.env` 等生成物和根目录的简历 PDF；提交前仍建议 `git status` 核对，不要误提交 `.env`、私人笔记、带 EXIF 的原始照片。
+- **依赖与链接**：保持锁文件提交；正文里的外链建议确认来源可信。`rehype-blog` 会为 `http(s)` 外链加 `target="_blank"` 与 `rel="noopener noreferrer"`。
+
+## 致谢与许可
+
+- 感谢 [Astro](https://astro.build/)、[Pages CMS](https://pagescms.org/)、[Playwright](https://playwright.dev/)、[sharp](https://sharp.pixelplumbing.com/) 以及 [Fontsource](https://fontsource.org/) 提供的开源工具与字体（Space Grotesk、JetBrains Mono 依各自 SIL Open Font License 授权）。
+- 示例文章、站点文案与全部图形素材为本项目原创；`scripts/generate-assets.mjs` 程序化绘制 SVG 再用 sharp 渲染。
+- **许可**：仓库目前没有 `LICENSE` 文件，`package.json` 也未声明许可证。在添加明确许可前，默认保留所有权利；如果希望他人复用，请由作者补上许可证文件后再在此说明。
